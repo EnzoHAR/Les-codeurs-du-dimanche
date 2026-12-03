@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "equipe",
+      "credentials": [
+        {
+          "accessKey": "iapau-equipe",
+          "secretKey": "change-moi-en-local-2026"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

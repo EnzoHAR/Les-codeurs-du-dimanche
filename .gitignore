@@ -1,88 +1,20 @@
-# === Données (brutes et intermédiaires) ===
-data/*
-!data/.gitkeep
-!data/raw/
-data/raw/*
-!data/raw/.gitkeep
-!data/processed/
-data/processed/*
-!data/processed/.gitkeep
+# Secrets
+.env
 
-# Formats de données courants (au cas où hors data/)
-*.csv
-*.tsv
-*.parquet
-*.feather
-*.arrow
-*.xlsx
-*.xls
-*.sqlite
-*.db
-*.npy
-*.npz
-*.zip
-*.tar
-*.tar.gz
-*.tgz
-*.7z
-*.gz
-*.bz2
-*.xz
+# Données : jamais dans git (règlement : usage exclusif au challenge)
+data/**
+!data/**/
+!data/**/.gitkeep
 
-# === Poids de modèles & artefacts d'entraînement ===
-models/
-checkpoints/
-weights/
-outputs/
-logs/
-mlruns/
-wandb/
+# Modèles et sorties lourdes
+models/*
+!models/.gitkeep
+reports/emissions*.csv
 
-*.pt
-*.pth
-*.onnx
-*.pb
-*.tflite
-*.h5
-*.hdf5
-*.ckpt
-*.safetensors
-*.bin
-*.pkl
-*.pickle
-*.joblib
-*.model
-*.weights
-
-# === Jupyter Notebooks ===
-.ipynb_checkpoints/
-*/.ipynb_checkpoints/
-
-# === Python & Environnements ===
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-dist/
-*.egg-info/
-.venv/
-venv/
-env/
+.ipynb_checkpoints/
 .pytest_cache/
-.mypy_cache/
 .ruff_cache/
-
-# === Secrets & Config locale ===
-.env
-.env.*
-!.env.example
-
-# === OS & IDE ===
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-*.swp
-*.swo
+.venv/

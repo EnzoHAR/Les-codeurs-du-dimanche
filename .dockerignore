@@ -1,0 +1,11 @@
+# Ne pas envoyer au build : données, secrets, caches (image plus légère et sans fuite)
+.git
+.env
+data/
+notebooks/
+reports/
+**/__pycache__
+**/.ipynb_checkpoints
+.venv
+.ruff_cache
+.pytest_cache
