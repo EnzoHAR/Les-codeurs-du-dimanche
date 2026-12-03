@@ -1,0 +1,11 @@
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install pandas numpy scikit-learn matplotlib seaborn jupyter ipykernel
+python -m ipykernel install --user --name=ia-pau-2026 --display-name="Python (IA Pau 2026)"
+
+
+Si sujet 3 : pip install torch torchvision timm albumentations pillow
+
+
+Si Sujet 1 :pip install lightgbm xgboos
