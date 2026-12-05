@@ -1,0 +1,15 @@
+# Surcouche GPU NVIDIA (Linux ou Windows/WSL2 + NVIDIA Container Toolkit) :
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+services:
+  dev:
+    build:
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu128
+    image: ${IMAGE_NAME:-les-codeurs-du-dimanche/dev}:${IMAGE_TAG:-latest}-gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

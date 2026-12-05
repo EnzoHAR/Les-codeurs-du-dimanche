@@ -1,11 +1,23 @@
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install pandas numpy scikit-learn matplotlib seaborn jupyter ipykernel
-python -m ipykernel install --user --name=ia-pau-2026 --display-name="Python (IA Pau 2026)"
+# Versions figées le 2026-12-03 : tout le monde a exactement le même environnement.
+# Toutes ces librairies sont sous licence OSI (exigence du règlement).
 
+# --- Données / ML classique (thème 1 : batteries, séries temporelles) ---
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
 
-Si sujet 3 : pip install torch torchvision timm albumentations pillow
+# --- Vision (thème 3) ---
+timm==1.0.31
+albumentations==2.0.8   # dernière version MIT (les suivantes passent sous AGPL/commercial)
+pillow==13.0.0
 
+# --- Bucket S3 (SeaweedFS) ---
+boto3==1.44.18
 
-Si Sujet 1 :pip install lightgbm xgboos
+# --- Sobriété : mesure de l'énergie et du CO2 (3 critères sur 9 au jury) ---
+codecarbon==3.3.3
+
+# --- Notebooks (kernel) ---
+ipykernel==7.4.0
