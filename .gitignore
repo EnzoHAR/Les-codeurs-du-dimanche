@@ -86,3 +86,4 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+.cache/
