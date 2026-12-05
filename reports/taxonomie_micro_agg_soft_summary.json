@@ -1,0 +1,153 @@
+{
+  "classe": {
+    "n_img_all": 981,
+    "img_acc_all": 0.9083,
+    "img_f1_macro_all": 0.9056,
+    "n_img_ge2_indiv": 981,
+    "img_acc_ge2_indiv": 0.9083,
+    "img_f1_ge2_indiv": 0.9056,
+    "n_groups_all": 27,
+    "grp_acc_all": 0.9259,
+    "grp_f1_macro": 0.9258,
+    "n_groups_ge2_indiv": 27,
+    "grp_acc_ge2_indiv": 0.9259,
+    "grp_f1_ge2_indiv": 0.9258,
+    "classes_ge2_indiv": [
+      "Bivalve",
+      "Gasteropode"
+    ],
+    "groups_per_taxon": {
+      "Bivalve": 15,
+      "Gasteropode": 12
+    },
+    "singleton_taxa": []
+  },
+  "ordre": {
+    "n_img_all": 981,
+    "img_acc_all": 0.8777,
+    "img_f1_macro_all": 0.5317,
+    "n_img_ge2_indiv": 876,
+    "img_acc_ge2_indiv": 0.9829,
+    "img_f1_ge2_indiv": 0.9847,
+    "n_groups_all": 27,
+    "grp_acc_all": 0.8519,
+    "grp_f1_macro": 0.5177,
+    "n_groups_ge2_indiv": 24,
+    "grp_acc_ge2_indiv": 0.9583,
+    "grp_f1_ge2_indiv": 0.958,
+    "classes_ge2_indiv": [
+      "Lepetellida",
+      "Pteriida",
+      "Trochida",
+      "Veneroida"
+    ],
+    "groups_per_taxon": {
+      "Pteriida": 7,
+      "Trochida": 6,
+      "Lepetellida": 6,
+      "Veneroida": 5,
+      "Ostreida": 1,
+      "Pectinida": 1,
+      "Unionoida": 1
+    },
+    "singleton_taxa": [
+      "Ostreida",
+      "Pectinida",
+      "Unionoida"
+    ]
+  },
+  "famille": {
+    "n_img_all": 834,
+    "img_acc_all": 0.8094,
+    "img_f1_macro_all": 0.4197,
+    "n_img_ge2_indiv": 675,
+    "img_acc_ge2_indiv": 1.0,
+    "img_f1_ge2_indiv": 1.0,
+    "n_groups_all": 22,
+    "grp_acc_all": 0.8182,
+    "grp_f1_macro": 0.4081,
+    "n_groups_ge2_indiv": 18,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0,
+    "classes_ge2_indiv": [
+      "Haliotidae",
+      "Pteriidae",
+      "Veneridae"
+    ],
+    "groups_per_taxon": {
+      "Pteriidae": 7,
+      "Haliotidae": 6,
+      "Veneridae": 5,
+      "Calliostomatidae": 1,
+      "Anomiidae": 1,
+      "Margaritiferidae": 1,
+      "Trochidae": 1
+    },
+    "singleton_taxa": [
+      "Calliostomatidae",
+      "Anomiidae",
+      "Margaritiferidae",
+      "Trochidae"
+    ]
+  },
+  "genre": {
+    "n_img_all": 669,
+    "img_acc_all": 0.7623,
+    "img_f1_macro_all": 0.323,
+    "n_img_ge2_indiv": 510,
+    "img_acc_ge2_indiv": 1.0,
+    "img_f1_ge2_indiv": 1.0,
+    "n_groups_all": 17,
+    "grp_acc_all": 0.7647,
+    "grp_f1_macro": 0.3094,
+    "n_groups_ge2_indiv": 13,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0,
+    "classes_ge2_indiv": [
+      "Haliotis",
+      "Pinctada"
+    ],
+    "groups_per_taxon": {
+      "Pinctada": 7,
+      "Haliotis": 6,
+      "Calliostoma": 1,
+      "Anomia": 1,
+      "Margaritifera": 1,
+      "Trochus": 1
+    },
+    "singleton_taxa": [
+      "Calliostoma",
+      "Anomia",
+      "Margaritifera",
+      "Trochus"
+    ]
+  },
+  "espece": {
+    "n_img_all": 327,
+    "img_acc_all": 0.3761,
+    "img_f1_macro_all": 0.4653,
+    "n_img_ge2_indiv": 258,
+    "img_acc_ge2_indiv": 0.4186,
+    "img_f1_ge2_indiv": 0.3126,
+    "n_groups_all": 10,
+    "grp_acc_all": 0.5,
+    "grp_f1_macro": 0.4864,
+    "n_groups_ge2_indiv": 8,
+    "grp_acc_ge2_indiv": 0.5,
+    "grp_f1_ge2_indiv": 0.3333,
+    "classes_ge2_indiv": [
+      "margaritifera",
+      "maxima"
+    ],
+    "groups_per_taxon": {
+      "margaritifera": 4,
+      "maxima": 4,
+      "niloticus": 1,
+      "tuberculata": 1
+    },
+    "singleton_taxa": [
+      "niloticus",
+      "tuberculata"
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "classe": {
+    "n_img": 981,
+    "img_acc": 0.787,
+    "img_f1_macro": 0.786,
+    "n_groups": 27,
+    "grp_acc": 0.8889,
+    "grp_f1_macro": 0.8883,
+    "groups_per_taxon": {
+      "Bivalve": 15,
+      "Gasteropode": 12
+    },
+    "singleton_taxa": []
+  },
+  "ordre": {
+    "n_img": 981,
+    "img_acc": 0.5688,
+    "img_f1_macro": 0.3451,
+    "n_groups": 27,
+    "grp_acc": 0.8519,
+    "grp_f1_macro": 0.5177,
+    "groups_per_taxon": {
+      "Pteriida": 7,
+      "Trochida": 6,
+      "Lepetellida": 6,
+      "Veneroida": 5,
+      "Ostreida": 1,
+      "Pectinida": 1,
+      "Unionoida": 1
+    },
+    "singleton_taxa": [
+      "Ostreida",
+      "Pectinida",
+      "Unionoida"
+    ]
+  },
+  "famille": {
+    "n_img": 828,
+    "img_acc": 0.5556,
+    "img_f1_macro": 0.2878,
+    "n_groups": 22,
+    "grp_acc": 0.8182,
+    "grp_f1_macro": 0.4081,
+    "groups_per_taxon": {
+      "Pteriidae": 7,
+      "Haliotidae": 6,
+      "Veneridae": 5,
+      "Calliostomatidae": 1,
+      "Anomiidae": 1,
+      "Margaritiferidae": 1,
+      "Trochidae": 1
+    },
+    "singleton_taxa": [
+      "Calliostomatidae",
+      "Anomiidae",
+      "Margaritiferidae",
+      "Trochidae"
+    ]
+  },
+  "genre": {
+    "n_img": 578,
+    "img_acc": 0.6194,
+    "img_f1_macro": 0.2667,
+    "n_groups": 17,
+    "grp_acc": 0.7647,
+    "grp_f1_macro": 0.3094,
+    "groups_per_taxon": {
+      "Pinctada": 7,
+      "Haliotis": 6,
+      "Calliostoma": 1,
+      "Anomia": 1,
+      "Margaritifera": 1,
+      "Trochus": 1
+    },
+    "singleton_taxa": [
+      "Calliostoma",
+      "Anomia",
+      "Margaritifera",
+      "Trochus"
+    ]
+  },
+  "espece": {
+    "n_img": 224,
+    "img_acc": 0.3929,
+    "img_f1_macro": 0.3036,
+    "n_groups": 10,
+    "grp_acc": 0.6,
+    "grp_f1_macro": 0.5667,
+    "groups_per_taxon": {
+      "margaritifera": 4,
+      "maxima": 4,
+      "niloticus": 1,
+      "tuberculata": 1
+    },
+    "singleton_taxa": [
+      "niloticus",
+      "tuberculata"
+    ]
+  }
+}
