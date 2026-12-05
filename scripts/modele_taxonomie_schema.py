@@ -47,8 +47,9 @@ NSP = "je ne sais pas"
 def preparer(df: pd.DataFrame) -> pd.DataFrame:
     """L'espèce n'a de sens qu'avec son genre : étiquette « Genre espece »."""
     df = df.copy()
-    connue = (df.espece != INCONNU) & (df.genre != INCONNU)
-    df["espece"] = np.where(connue, df.genre + " " + df.espece, INCONNU)
+    if {"espece", "genre"} <= set(df.columns):  # le jeu du jury peut ne pas avoir ces colonnes
+        connue = (df.espece != INCONNU) & (df.genre != INCONNU)
+        df["espece"] = np.where(connue, df.genre + " " + df.espece, INCONNU)
     return df
 
 

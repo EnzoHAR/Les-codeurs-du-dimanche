@@ -2,12 +2,16 @@
 
 5 décembre 2026 · Mariam (version en ligne : https://claude.ai/artifact/L485qbamDB6FuBhQFerfb9)
 
+> **Mise à jour du 5 décembre, 23 h : deux modèles, au choix de l'utilisateur.** Le modèle recommandé (par défaut) n'utilise que les images x200 : avec lui, l'interface demande des images `…_200x200.tif`, et les x500 et x1500 sont ignorées. Le premier modèle, à 3 grossissements, reste proposé dans le réglage « Modèle utilisé ».
+
 ## En bref
 
 L'interface envoie au modèle les images **micro** d'un seul coquillage. Le modèle renvoie, pour chaque rang (classe, ordre, famille, genre, espèce), une catégorie et une certitude entre 0 et 1.
 
-- **Ce que fait le modèle** : DINOv2 (un réseau pré-entraîné, gelé) transforme chaque image en un vecteur de 768 nombres. Une régression logistique par rang et par grossissement donne des probabilités. On fait la moyenne sur toutes les images du coquillage, puis on descend l'arbre taxonomique officiel de l'équipe, de la classe à l'espèce.
-- **Ce que l'interface donne** : une liste de fichiers TIFF micro d'un même coquillage, dont le nom indique le grossissement (`…_200x200.tif`, `…_200x500.tif`, `…_200x1500.tif`).
+- **Ce que fait le modèle** : DINOv2 (un réseau pré-entraîné, gelé) transforme chaque image en un vecteur de 768 nombres. Une régression logistique par rang (et par grossissement pour le modèle à 3 grossissements) donne des probabilités. On fait la moyenne sur toutes les images du coquillage, puis on descend l'arbre taxonomique officiel de l'équipe, de la classe à l'espèce.
+- **Deux modèles au choix** : « x200 seul » (recommandé, par défaut) attend des fichiers `…_200x200.tif` ; « 3 grossissements » attend des fichiers `…_200x200.tif`, `…_200x500.tif` et `…_200x1500.tif`.
+- **Ce que l'interface donne** : une liste de fichiers TIFF micro d'un même coquillage, dont le nom indique le grossissement, plus le nom du modèle choisi.
+- **Pourquoi le x200 seul** : en validation (28 coquillages, chacun laissé de côté à tour de rôle), le x200 seul fait au moins aussi bien que les trois grossissements réunis, à chaque rang. Ajouter le x500 et le x1500 n'apporte rien et triple le nombre de photos à prendre. Comme pour la macro, nous réduisons donc la prise de vue au strict nécessaire.
 - **Ce que l'interface reçoit** : pour chaque rang, la catégorie la plus probable compatible avec le rang du dessus, sa certitude, et si on le souhaite les autres propositions.
 - **Le modèle tourne en Python.** La page `app/index.html` est une page statique dans le navigateur : il faut un petit serveur Python entre les deux (section « Appel Python »).
 - **Le modèle est figé** : seuil de certitude validé 0,5, moyenne des probabilités, cohérence hiérarchique toujours imposée. Les autres réglages de la page Paramètres sont possibles, mais n'ont pas été validés (section « Paramètres »).
@@ -18,7 +22,8 @@ Le serveur de l'interface a besoin du fichier du modèle, de 7 scripts Python et
 
 | Fichier | Rôle |
 | --- | --- |
-| `models/taxonomie_dinov2.joblib` (2,7 Mo) | Les 15 classifieurs entraînés (5 rangs × 3 grossissements), le seuil 0,5 et la taille d'image 448 |
+| `models/taxonomie_dinov2.joblib` (environ 1 Mo) | Les 5 classifieurs entraînés (un par rang, sur les images x200), la liste des grossissements utilisés (`200x200`), le seuil 0,5 et la taille d'image 448 |
+| `models/taxonomie_dinov2_3grossissements.joblib` (2,7 Mo) | Le premier modèle : 15 classifieurs (5 rangs × 3 grossissements), le seuil 0,5. Proposé au choix dans l'interface |
 | `scripts/predire_taxonomie.py` | Lecture des images, vote par coquillage, sorties |
 | `scripts/modele_taxonomie_dinov2.py` | Calcul des vecteurs DINOv2 et classifieur |
 | `scripts/modele_taxonomie_schema.py` | Descente dans l'arbre et abstention |
@@ -27,24 +32,31 @@ Le serveur de l'interface a besoin du fichier du modèle, de 7 scripts Python et
 
 - **Dépendances** : torch, timm, scikit-learn, pandas, numpy, pillow, scipy, matplotlib, joblib, toutes déjà dans l'image Docker. Gardez **la même version de scikit-learn** que celle qui a entraîné le modèle : un fichier `.joblib` ne se relit pas toujours avec une autre version.
 - **Poids de DINOv2** (environ 90 Mo) : ils sont téléchargés depuis Hugging Face au premier lancement, puis gardés en cache. Le jour du jury, la machine n'aura peut-être pas internet. Il faut donc les télécharger pendant la construction de l'image Docker, ou monter le dossier de cache `~/.cache/huggingface`.
-- **Réentraîner** n'est utile que si les données d'entraînement changent : `python scripts/predire_taxonomie.py entrainer` (quelques secondes, grâce aux vecteurs en cache).
+- **Réentraîner** n'est utile que si les données d'entraînement changent : `python scripts/predire_taxonomie.py entrainer --csv data/raw/dataset_nacre_train_complet.csv` (quelques secondes, grâce aux vecteurs en cache). Par défaut, il n'utilise que le x200 (`--grossissements 200x200`). Pour le modèle à 3 grossissements : `--grossissements 200x200,200x500,200x1500 --modele models/taxonomie_dinov2_3grossissements.joblib`.
 
 ## Entrées
 
-Le modèle attend les images TIFF micro d'un seul coquillage, avec le grossissement écrit à la fin du nom du fichier.
+Le modèle attend les images TIFF micro d'un seul coquillage, avec le grossissement écrit à la fin du nom du fichier. Les grossissements utiles dépendent du modèle choisi.
+
+| Modèle (`modele`) | Fichier | Images utilisées | Images ignorées |
+| --- | --- | --- | --- |
+| `x200` (recommandé, par défaut) | `models/taxonomie_dinov2.joblib` | `…_200x200.tif`, environ 9 par coquillage (5 au minimum) | x500, x1500, autres formats |
+| `3gross` | `models/taxonomie_dinov2_3grossissements.joblib` | `…_200x200.tif`, `…_200x500.tif`, `…_200x1500.tif`, souvent 27 par coquillage | autres formats |
 
 | Contrainte | Valeur attendue | Si elle n'est pas respectée |
 | --- | --- | --- |
 | Type d'image | Micro (nacre au microscope) | Les images macro ne sont pas utilisées par ce modèle |
 | Format | `.tif` ou `.tiff`, RGB 8 bits | Les PNG, JPG et WebP sont ignorés, même si la page les accepte |
-| Nom du fichier | Se termine par `_200x200`, `_200x500` ou `_200x1500` avant l'extension, par exemple `lot09_ind1_3_200x1500.tif` | L'image est ignorée et listée dans `images_ignorees` |
+| Nom du fichier | Se termine par `_200x200` (et, pour le modèle 3 grossissements, aussi `_200x500` ou `_200x1500`) avant l'extension, par exemple `lot09_ind1_3_200x200.tif` | L'image est ignorée et listée dans `images_ignorees` |
 | Taille | 2048 × 1536 px, comme les images d'entraînement | Le modèle garde le centre (1024 × 1024 px), puis le réduit à 448 px. Une image plus petite change l'échelle : le résultat n'est plus fiable |
 | Coquillage | Un seul par appel | Les images de deux coquillages seraient moyennées ensemble : le résultat serait faux |
-| Nombre d'images | De 1 à plus de 100 | Le modèle a été validé avec toutes les images d'un coquillage, souvent 27 (9 zones × 3 grossissements). Avec peu d'images, la certitude est moins fiable |
+| Nombre d'images | De 1 à plus de 100 | Validé avec toutes les images d'un coquillage : souvent 9 en x200 seul, 27 avec 3 grossissements. Environ 5 images x200 suffisent. Avec 1 ou 2 images, la certitude est moins fiable |
 
 - **Les coins de l'image** portent la date, l'objectif et la barre d'échelle. Le modèle les ignore volontairement, car il ne regarde que le centre. L'interface n'a rien à recadrer : il faut envoyer l'image d'origine.
-- **Les 3 grossissements ne sont pas obligatoires.** Le modèle fait voter les images disponibles. La validation a toutefois été faite avec les trois.
-- **Taille des envois** : une image TIFF pèse environ 9 Mo, donc un coquillage de 27 images en pèse environ 250 Mo. En local, ce n'est pas un problème.
+- **Avec le modèle x200, un seul grossissement est utilisé.** Si l'utilisateur envoie aussi des x500 ou x1500, elles sont ignorées sans erreur. Si aucune image utilisable n'est envoyée, `identifier` répond par une erreur qui le dit.
+- **Avec le modèle 3 grossissements**, les trois ne sont pas obligatoires : le modèle fait voter les images disponibles.
+- **Pourquoi recommander le x200 seul** : en validation, il fait au moins aussi bien que les 3 grossissements à chaque rang, avec trois fois moins de photos. Le modèle 3 grossissements reste proposé pour comparer.
+- **Taille des envois** : une image TIFF pèse environ 9 Mo, donc un coquillage pèse environ 80 Mo en x200 seul (9 images) et 250 Mo avec 3 grossissements (27 images). En local, ce n'est pas un problème.
 
 ## Appel Python
 
@@ -59,17 +71,21 @@ import joblib
 import pandas as pd
 
 from dinov2_explorer import Dino, tout_embedder
-from modele_taxonomie_dinov2 import GROSSISSEMENTS
 from modele_taxonomie_schema import NIVEAUX, descendre, enfants
-from predire_taxonomie import MODELE, MOTIF_GROSS, probabilites
+from predire_taxonomie import MOTIF_GROSS, probabilites
 
-PAQUET = joblib.load(MODELE)        # une seule fois, au démarrage du serveur
-DINO = Dino(PAQUET["taille"])       # une seule fois (environ 5 s)
+# les deux modèles, chargés une seule fois au démarrage du serveur
+FICHIERS = {"x200": "models/taxonomie_dinov2.joblib",
+            "3gross": "models/taxonomie_dinov2_3grossissements.joblib"}
+PAQUETS = {nom: joblib.load(f) for nom, f in FICHIERS.items()}
+DINO = Dino(PAQUETS["x200"]["taille"])  # une seule fois (environ 5 s), commun aux deux modèles
 
 
-def identifier(chemins: list[str], topk: int = 3) -> dict:
+def identifier(chemins: list[str], topk: int = 3, modele: str = "x200") -> dict:
     """Images micro d'UN coquillage -> chemin complet dans l'arbre, sans seuil."""
     t0 = time.time()
+    PAQUET = PAQUETS[modele]
+    GROSSISSEMENTS = PAQUET.get("grossissements", ["200x200", "200x500", "200x1500"])
     lignes, ignorees = [], []
     for c in map(Path, chemins):
         m = MOTIF_GROSS.search(c.name)
@@ -79,10 +95,10 @@ def identifier(chemins: list[str], topk: int = 3) -> dict:
         else:
             ignorees.append(c.name)
     if not lignes:
-        raise ValueError("Aucune image micro nommée « …_200x200.tif », « …_200x500.tif » ou « …_200x1500.tif ».")
+        raise ValueError(f"Aucune image utilisable par le modèle {modele} : noms attendus « …_" + "».tif, « …_".join(GROSSISSEMENTS) + ".tif ».")
     df = pd.DataFrame(lignes)
     vecteurs = tout_embedder(DINO, list(df.chemin), "couleur")
-    res = probabilites(df, vecteurs, PAQUET["modeles"]).set_index("niveau")
+    res = probabilites(df, vecteurs, PAQUET["modeles"], GROSSISSEMENTS).set_index("niveau")
     chemin = descendre(res.reset_index(), "actuelle", 0.0).set_index("niveau")
 
     sortie, parent, parent_niv = {}, None, None
@@ -98,7 +114,7 @@ def identifier(chemins: list[str], topk: int = 3) -> dict:
                        "alternatives": [{"label": k, "p": round(float(v), 4)}
                                         for k, v in possibles.iloc[1:topk].items()]}
         parent, parent_niv = label, niv
-    return {**sortie, "nb_images": len(df),
+    return {**sortie, "modele": modele, "nb_images": len(df),
             "grossissements": df.grossissement.value_counts().to_dict(),
             "images_ignorees": ignorees, "temps_s": round(time.time() - t0, 1)}
 ```
@@ -144,7 +160,7 @@ const brut = await rep.json();   // puis appliquer le seuil (section Paramètres
 
 ## Sorties
 
-`identifier` renvoie déjà le format attendu par `afficherPredictions` dans `index.html`, `{classe:{label, p}, …, espece:{label, p}}`, plus quelques champs d'information. Exemple pour un ormeau, avec 4 images dont un fichier ignoré :
+`identifier` renvoie déjà le format attendu par `afficherPredictions` dans `index.html`, `{classe:{label, p}, …, espece:{label, p}}`, plus quelques champs d'information. Exemple pour un ormeau, avec 5 fichiers dont 2 ignorés (une image x1500 et un fichier texte) :
 
 ```json
 {
@@ -153,9 +169,10 @@ const brut = await rep.json();   // puis appliquer le seuil (section Paramètres
   "famille": {"label": "Haliotidae", "p": 0.9081, "alternatives": []},
   "genre":   {"label": "Haliotis", "p": 0.9185, "alternatives": []},
   "espece":  {"label": "Haliotis tuberculata", "p": 0.9401, "alternatives": []},
-  "nb_images": 4,
-  "grossissements": {"200x1500": 2, "200x200": 2},
-  "images_ignorees": ["readme.txt"],
+  "modele": "x200",
+  "nb_images": 3,
+  "grossissements": {"200x200": 3},
+  "images_ignorees": ["lot06_ind1_2_200x1500.tif", "readme.txt"],
   "temps_s": 3.6
 }
 ```
@@ -166,8 +183,8 @@ const brut = await rep.json();   // puis appliquer le seuil (section Paramètres
 | `p` | Certitude entre 0 et 1 : la probabilité moyenne de la catégorie sur toutes les images, comparée à **toutes** les catégories du rang. Elle peut donc baisser ou monter d'un rang à l'autre |
 | `alternatives` | Les autres enfants possibles, du plus au moins probable (`topk - 1` au maximum). Une liste vide veut dire que l'arbre ne prévoit qu'un enfant connu |
 | `null` à un rang | L'arbre n'a aucune catégorie connue sous le rang du dessus, par exemple le genre des Veneridae. À afficher comme « Non renseigné », pas comme une erreur |
-| `nb_images`, `grossissements` | Ce qui a vraiment servi au vote |
-| `images_ignorees` | Fichiers non utilisés : mauvais format ou nom sans grossissement |
+| `modele`, `nb_images`, `grossissements` | Le modèle utilisé et ce qui a vraiment servi au vote |
+| `images_ignorees` | Fichiers non utilisés : mauvais format, nom sans grossissement, ou grossissement que le modèle choisi n'utilise pas |
 | `temps_s` | Durée du calcul, environ 1 s par image sur un ordinateur portable sans carte graphique |
 
 Les catégories que le modèle peut répondre, écrites comme dans le CSV des organisateurs :
@@ -195,7 +212,7 @@ Seuls le seuil de certitude, son comportement et le nombre de propositions chang
 | Imposer la cohérence hiérarchique (`hier`) | Toujours imposée par le modèle, qui suit l'arbre officiel | Bloquer la case sur « oui » ou la retirer |
 | Combinaison des images (`agreg`) | Le modèle fait toujours la moyenne des probabilités | Garder « Moyenne » seulement. Le vote majoritaire et l'image la plus sûre n'existent pas et n'ont pas été validés |
 | Type d'images (`typeImg`) | Le modèle ne lit que les images micro | Fixer « Micro uniquement ». Il n'y a pas de modèle macro : seuls 5 coquillages ont des images macro |
-| Modèle utilisé (`modele`) | Un seul modèle existe | Retirer « Modèle 2 » |
+| Modèle utilisé (`modele`) | Choisit le fichier : `x200` = `models/taxonomie_dinov2.joblib`, `3gross` = `models/taxonomie_dinov2_3grossissements.joblib`. Envoyer la valeur à `/api/predire` dans le champ `modele` et la passer à `identifier(..., modele=...)` | Deux choix : « x200 seul (recommandé) » par défaut, et « 3 grossissements ». Adapter le texte d'aide des formats au modèle choisi |
 
 Le seuil s'applique côté page, sur la réponse brute de `identifier`. Dès qu'un rang est sous son seuil, tous les rangs du dessous dépendent d'un parent incertain : ils deviennent incertains eux aussi.
 
@@ -225,30 +242,30 @@ Les deux fonctions vides de `index.html`, `predire` et `predireJury`, sont les s
 | Page | Point de branchement | Ce que le modèle impose ou propose |
 | --- | --- | --- |
 | Identifier | `predire(images, params)` : envoyer les fichiers à `/api/predire`, puis `appliquerSeuil`, puis retourner le résultat à `afficherPredictions` | Le texte « Formats acceptés : TIF, TIFF, PNG, JPG, WebP » devrait devenir « TIFF micro ». Afficher `images_ignorees` s'il y en a, et `nb_images` dans le statut |
-| Jeu de test jury | `predireJury(type, individu, params)` : le serveur lit `dataset_jury/micro/<individu>/*.tif` et appelle `identifier` | Le jeu du jury est sur la clé USB de Mariam (`DataChallenge_Nacre/dataset_jury/`). Il faut le monter dans le conteneur en lecture seule, là où la page l'attend (`data/raw/dataset_jury/`). Mieux vaut lister les dossiers réels que garder la liste écrite en dur (`lot06_ind1`, `lot14_ind1`, …), que nous n'avons pas vérifiée. Le bouton Macro n'a pas de modèle derrière |
+| Jeu de test jury | `predireJury(type, individu, params)` : le serveur lit `dataset_jury/micro/<individu>/*.tif` et appelle `identifier` avec le modèle choisi (le modèle x200 ignore lui-même les autres grossissements) | Le jeu du jury est sur la clé USB de Mariam (`DataChallenge_Nacre/dataset_jury/`). Il faut le monter dans le conteneur en lecture seule, là où la page l'attend (`data/raw/dataset_jury/`). Mieux vaut lister les dossiers réels que garder la liste écrite en dur (`lot06_ind1`, `lot14_ind1`, …), que nous n'avons pas vérifiée. Le bouton Macro n'a pas de modèle derrière |
 | Fonctionnement | Textes à remplir | Ce n'est pas une méthode différente par rang : c'est la même méthode (DINOv2 puis une régression logistique), avec un classifieur par rang. Les textes peuvent reprendre le document [Notre modèle candidat](https://claude.ai/artifact/51cswMEKYWiuvqtzSeHPoR) |
-| Guide de prise de vue | Textes à remplir | Images micro TIFF aux grossissements x200, x500 et x1500, nommées `…_200xNNN.tif`, nettes, un seul coquillage par dossier. Pas de recadrage : le modèle ignore lui-même les inscriptions dans les coins |
+| Guide de prise de vue | Textes à remplir | Avec le modèle recommandé : images micro TIFF au grossissement **x200 seulement**, nommées `…_200x200.tif`, nettes, environ 9 zones par coquillage (5 au minimum), un seul coquillage par dossier. Notre validation montre que le x500 et le x1500 n'améliorent pas l'identification ; ils ne servent qu'au modèle 3 grossissements. Pas de recadrage : le modèle ignore lui-même les inscriptions dans les coins |
 | Paramètres | `lireParams()` | Voir la section « Paramètres » : seuil par défaut à 50 %, et « S'arrêter au rang supérieur sûr » par défaut |
 
 Le serveur Python peut aussi servir `index.html` lui-même, à l'adresse `/`. La page et l'API partagent alors la même adresse, ce qui évite les problèmes d'autorisation du navigateur entre deux adresses différentes.
 
 ## Temps de calcul, erreurs et limites
 
-Un coquillage de 27 images prend environ 30 secondes sur un ordinateur portable sans carte graphique. La page doit donc afficher un état « en cours », ce que fait déjà son statut animé.
+Un coquillage prend environ 10 secondes en x200 seul (9 images) et 30 secondes avec 3 grossissements (27 images) sur un ordinateur portable sans carte graphique. La page doit donc afficher un état « en cours », ce que fait déjà son statut animé.
 
 | Situation | Ce qui se passe | Message conseillé |
 | --- | --- | --- |
 | Démarrage du serveur | Chargement de DINOv2 et du modèle, une seule fois (environ 5 s, plus le téléchargement de 90 Mo la toute première fois) | « Chargement du modèle… » |
 | Calcul | Environ 1 s par image | « Analyse de N image(s), environ N secondes… » |
 | Aucune image utilisable | `identifier` lève une `ValueError`, la route répond 400 avec `erreur` | Afficher le texte de l'erreur : il dit quels noms de fichier sont attendus |
-| Images ignorées | Liste `images_ignorees` dans la réponse | « 3 fichiers ignorés (format ou nom sans grossissement) » |
+| Images ignorées | Liste `images_ignorees` dans la réponse | « 3 fichiers ignorés (format, nom sans grossissement ou grossissement non utilisé par ce modèle) » |
 | Arrêt à un rang | Les rangs du dessous sont incertains ou `null` | « Le modèle reconnaît un Bivalve, mais ne va pas plus loin avec assez de certitude. » C'est une réponse normale, pas une panne |
 | TIFF illisible | Erreur de lecture de Pillow, renvoyée en erreur 500 | « Une image n'a pas pu être lue. » |
 
 Limites à connaître pour les textes de la page et pour le jury :
 
-- **Les données d'entraînement sont peu nombreuses** : 27 coquillages en micro. Quatre familles n'ont qu'un seul individu. Face à une famille jamais vue, le modèle doit s'abstenir, et il le fait dans 3 cas sur 4.
-- **La certitude n'est pas une garantie.** En validation, au seuil de 50 %, toutes les réponses données étaient justes sauf une : lot20_ind4, un *Calliostoma* photographié lors d'une séance à part, classé Haliotidae avec 95 % de certitude.
+- **Les données d'entraînement sont peu nombreuses** : 28 coquillages en micro. Quatre familles n'ont qu'un seul individu. Face à une famille jamais vue, le modèle doit s'abstenir plutôt que de se tromper.
+- **La certitude n'est pas une garantie.** En validation (x200 seul, seuil de 50 %), le modèle répond pour l'ordre chez 21 coquillages sur 25 et se trompe une fois ; quand il donne une famille (14), un genre (10) ou une espèce (6), il a toujours raison. Les erreurs connues viennent du lot 20, photographié lors d'une séance à part (par exemple un *Calliostoma* rangé chez les ormeaux).
 - **L'espèce** n'est vraiment distinguée que pour les deux *Pinctada* (*maxima* et *margaritifera*). Chacune vient d'un seul lot du musée : le modèle distingue peut-être les lots autant que les espèces.
-- **Les images doivent ressembler à celles d'entraînement** : même microscope, mêmes grossissements, images nettes. Une autre séance de prise de vue fait un peu baisser les résultats (16 coquillages sur 18 restent bien classés dans notre test de robustesse).
+- **Les images doivent ressembler à celles d'entraînement** : même microscope, grossissements du modèle choisi, images nettes. Une autre séance de prise de vue fait un peu baisser les résultats (16 coquillages sur 18 restent bien classés dans notre test de robustesse).
 - **Énergie** : pour afficher la consommation comme le prévoit `src/inference.py`, on peut entourer l'appel à `identifier` d'un `EmissionsTracker` de codecarbon.

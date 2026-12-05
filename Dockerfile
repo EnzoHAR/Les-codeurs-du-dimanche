@@ -45,6 +45,15 @@ ARG USER_UID=1000
 RUN useradd --create-home --uid ${USER_UID} --shell /bin/bash ${USERNAME} \
  && chown ${USERNAME}:${USERNAME} /workspace
 
+# Poids de DINOv2 (~90 Mo) intégrés à l'image : plus aucun téléchargement au
+# lancement, le modèle fonctionne même sans internet (jury). Le nom doit rester
+# celui de NOM_MODELE dans scripts/dinov2_explorer.py.
+ENV HF_HOME=/opt/huggingface
+RUN mkdir -p ${HF_HOME} && chown ${USERNAME}:${USERNAME} ${HF_HOME}
+USER ${USERNAME}
+RUN python -c "import timm; timm.create_model('vit_small_patch14_reg4_dinov2.lvd142m', pretrained=True, num_classes=0)"
+USER root
+
 # -----------------------------------------------------------------------------
 FROM base AS dev
 
@@ -69,6 +78,8 @@ COPY --chown=dev:dev src/ ./src/
 COPY --chown=dev:dev scripts/ ./scripts/
 COPY --chown=dev:dev models/ ./models/
 USER dev
+# Image du jury : on interdit tout accès à Hugging Face, les poids sont déjà dans l'image
+ENV HF_HUB_OFFLINE=1
 
 # À remplacer par le point d'entrée réel de la solution (prédiction, appli, ...)
 CMD ["python", "scripts/check_env.py"]

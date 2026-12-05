@@ -20,6 +20,18 @@ Deux étapes :
      Avec --evaluer, et si le CSV contient les vraies étiquettes, affiche aussi le bilan
      (même tableau que la validation). À ne lancer qu'UNE fois sur le jeu du jury, avec le modèle figé.
 
+GROSSISSEMENTS : depuis le 5 décembre, le modèle final n'utilise que le x200 (--grossissements 200x200,
+valeur par défaut). La validation (28 individus, un individu laissé de côté) montre que le x200 seul fait
+au moins aussi bien que les 3 grossissements à tous les niveaux (scripts/q2_grossissements.py) : un seul
+grossissement suffit à l'acquisition. Les grossissements utilisés sont enregistrés dans le modèle ; à la
+prédiction, les images des autres grossissements sont ignorées (et signalées).
+Deux modèles coexistent, au choix (sur le site comme en ligne de commande, avec --modele) :
+  - models/taxonomie_dinov2.joblib                  : x200 seul (modèle recommandé, par défaut) ;
+  - models/taxonomie_dinov2_3grossissements.joblib  : x200 + x500 + x1500 (premier modèle).
+Pour (ré)entraîner le second :
+  python scripts/predire_taxonomie.py entrainer --csv data/raw/dataset_nacre_train_complet.csv \
+      --grossissements 200x200,200x500,200x1500 --modele models/taxonomie_dinov2_3grossissements.joblib
+
 Le grossissement de chaque image est lu dans son nom (« ..._200x1500.tif »).
 Les embeddings des nouvelles images sont gardés dans un cache séparé (--cache-prediction),
 jamais mélangés à ceux de l'entraînement.
@@ -47,6 +59,7 @@ def descendre(res, seuil):
     return descendre_schema(res, "actuelle", seuil)
 
 MODELE = Path("models/taxonomie_dinov2.joblib")
+GROSS_FINAL = ["200x200"]  # décision du 5 déc. : x200 seul (validation Q2)
 SEUIL = 0.5
 MOTIF_GROSS = re.compile(r"_(200x\d+)\.tiff?$", re.IGNORECASE)
 
@@ -54,14 +67,24 @@ MOTIF_GROSS = re.compile(r"_(200x\d+)\.tiff?$", re.IGNORECASE)
 # --------------------------------------------------------------------------
 # 1. Entraînement final
 # --------------------------------------------------------------------------
+def lire_grossissements(texte: str) -> list[str]:
+    gross = [g.strip() for g in texte.split(",") if g.strip()]
+    inconnus = [g for g in gross if g not in GROSSISSEMENTS]
+    if not gross or inconnus:
+        raise SystemExit(f"Grossissements invalides : {inconnus or texte} (possibles : {', '.join(GROSSISSEMENTS)})")
+    return gross
+
+
 def entrainer(a) -> None:
     mt.POIDS = a.poids
-    print(f"Poids des catégories : {mt.POIDS}")
+    grossissements = lire_grossissements(a.grossissements)
+    modele = Path(a.modele)
+    print(f"Poids des catégories : {mt.POIDS} ; grossissements : {grossissements}")
     df = preparer(charger_images(Path(a.csv)))
-    df = df[df.grossissement.isin(GROSSISSEMENTS)].reset_index(drop=True)
+    df = df[df.grossissement.isin(grossissements)].reset_index(drop=True)
     verifier_schema(df)
     modeles = {}
-    for gross in GROSSISSEMENTS:
+    for gross in grossissements:
         e = embeddings(df, gross, Path(a.racine) / "micro", Path(a.cache), a.taille)
         d = df[df.grossissement == gross].reset_index(drop=True)
         for niv in NIVEAUX:
@@ -72,10 +95,12 @@ def entrainer(a) -> None:
             modeles[(niv, gross)] = {"clf": clf, "classes": classes}
             n_ind = d[connu].id_individu.nunique()
             print(f"  {gross:9s} {niv:8s} : {len(classes)} catégories, {n_ind} individus, {connu.sum()} images")
-    MODELE.parent.mkdir(parents=True, exist_ok=True)
+    modele.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"modeles": modeles, "poids": a.poids, "niveaux": NIVEAUX, "seuil": a.seuil, "taille": a.taille,
-                 "individus_entrainement": sorted(df.id_individu.unique())}, MODELE, compress=3)
-    print(f"\nModèle écrit : {MODELE} ({MODELE.stat().st_size / 1e6:.1f} Mo), seuil {a.seuil}")
+                 "grossissements": grossissements,
+                 "individus_entrainement": sorted(df.id_individu.unique())}, modele, compress=3)
+    print(f"\nModèle écrit : {modele} ({modele.stat().st_size / 1e6:.1f} Mo), seuil {a.seuil}, "
+          f"grossissements {grossissements}")
 
 
 # --------------------------------------------------------------------------
@@ -97,6 +122,8 @@ def images_du_dossier(dossier: Path) -> pd.DataFrame:
 
 def images_du_csv(csv: Path, racine: Path) -> pd.DataFrame:
     df = preparer(charger_images(csv))
+    etiquettes = [n for n in NIVEAUX if n in df.columns]
+    print(f"Colonnes d'étiquettes dans {csv.name} : {etiquettes or 'aucune'}")
     df["chemin"] = [racine / "micro" / i / n for i, n in zip(df.id_individu, df.nom_image)]
     return df
 
@@ -120,13 +147,13 @@ def embedder(df: pd.DataFrame, cache: Path, taille: int) -> np.ndarray:
     return e.astype(np.float32)
 
 
-def probabilites(df: pd.DataFrame, e: np.ndarray, modeles: dict) -> pd.DataFrame:
+def probabilites(df: pd.DataFrame, e: np.ndarray, modeles: dict, grossissements: list[str]) -> pd.DataFrame:
     """Vote : moyenne des probabilités de toutes les images du coquillage, pour chaque niveau."""
     lignes = []
     for ind, d in df.groupby("id_individu"):
         for niv in NIVEAUX:
             probas, classes = [], None
-            for gross in GROSSISSEMENTS:
+            for gross in grossissements:
                 k = d.index[d.grossissement == gross].to_numpy()
                 if len(k) == 0:
                     continue
@@ -151,10 +178,14 @@ def probabilites(df: pd.DataFrame, e: np.ndarray, modeles: dict) -> pd.DataFrame
 
 
 def predire(a) -> None:
-    if not MODELE.exists():
-        raise SystemExit(f"{MODELE} introuvable : lancez d'abord « python scripts/predire_taxonomie.py entrainer »")
-    m = joblib.load(MODELE)
+    modele = Path(a.modele)
+    if not modele.exists():
+        raise SystemExit(f"{modele} introuvable : lancez d'abord « python scripts/predire_taxonomie.py entrainer »")
+    m = joblib.load(modele)
     seuil = a.seuil if a.seuil is not None else m["seuil"]
+    # anciens modèles (avant le 5 déc. 23h) : pas de clé, 3 grossissements
+    grossissements = m.get("grossissements", GROSSISSEMENTS)
+    print(f"Modèle : {modele} (grossissements {grossissements}, seuil {seuil})")
 
     if a.dossier:
         df = images_du_dossier(Path(a.dossier))
@@ -162,7 +193,16 @@ def predire(a) -> None:
         df = images_du_csv(Path(a.csv), Path(a.racine))
     else:
         raise SystemExit("Donnez --dossier ou --csv")
-    df = df[df.grossissement.isin(GROSSISSEMENTS)].reset_index(drop=True)
+    ignorees = df[~df.grossissement.isin(grossissements)]
+    if len(ignorees):
+        print(f"{len(ignorees)} images ignorées (grossissement non utilisé par le modèle) : "
+              f"{ignorees.grossissement.value_counts().to_dict()}")
+    df = df[df.grossissement.isin(grossissements)].reset_index(drop=True)
+    if df.empty:
+        raise SystemExit(f"Aucune image aux grossissements du modèle ({grossissements})")
+    sans = sorted(set(ignorees.id_individu) - set(df.id_individu))
+    if sans:
+        print(f"ATTENTION : {len(sans)} coquillages sans aucune image {grossissements}, non prédits : {sans}")
     manquants = [c for c in df.chemin if not Path(c).exists()]
     if manquants:
         raise SystemExit(f"{len(manquants)} images introuvables, ex. {manquants[0]}")
@@ -174,7 +214,7 @@ def predire(a) -> None:
           f"({df.grossissement.value_counts().to_dict()})")
 
     e = embedder(df, Path(a.cache_prediction), m["taille"])
-    res = probabilites(df, e, m["modeles"])
+    res = probabilites(df, e, m["modeles"], grossissements)
     rep = descendre(res, seuil)
 
     large = rep.pivot(index="id_individu", columns="niveau", values="reponse")[NIVEAUX]
@@ -214,6 +254,10 @@ def main() -> None:
     e.add_argument("--taille", type=int, default=448)
     e.add_argument("--seuil", type=float, default=SEUIL)
     e.add_argument("--poids", choices=["equilibre", "aucun"], default="equilibre")
+    e.add_argument("--grossissements", default=",".join(GROSS_FINAL),
+                   help="grossissements utilisés, séparés par des virgules (défaut : 200x200 seul ; "
+                        "ancien modèle : 200x200,200x500,200x1500)")
+    e.add_argument("--modele", default=str(MODELE), help="fichier du modèle à écrire")
     e.set_defaults(fonction=entrainer)
 
     q = sp.add_parser("predire", help="prédire des coquillages jamais vus")
@@ -223,6 +267,7 @@ def main() -> None:
     q.add_argument("--seuil", type=float, default=None, help="par défaut : celui enregistré avec le modèle")
     q.add_argument("--sortie", default="data/processed/predictions_taxonomie.csv")
     q.add_argument("--cache-prediction", default="data/processed/dinov2_prediction_448.npz")
+    q.add_argument("--modele", default=str(MODELE), help="fichier du modèle à utiliser")
     q.add_argument("--evaluer", action="store_true", help="comparer aux vraies étiquettes si le CSV les contient")
     q.set_defaults(fonction=predire)
 

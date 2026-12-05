@@ -72,24 +72,30 @@ def charger_images(csv: Path) -> pd.DataFrame:
 
 
 def embeddings(df: pd.DataFrame, gross: str, racine: Path, dossier_cache: Path, taille: int) -> np.ndarray:
-    """Embeddings DINOv2 couleur d'un grossissement (relus depuis le cache s'il existe)."""
+    """Embeddings DINOv2 couleur d'un grossissement. Relus depuis le cache ; seules les images
+    absentes du cache sont calculées, puis ajoutées au cache."""
     sous = df[df.grossissement == gross]
     cache = dossier_cache / f"dinov2_{gross}_{taille}.npz"
+    noms, vecteurs = [], np.zeros((0, 768), dtype=np.float16)
     if cache.exists():
         z = np.load(cache, allow_pickle=True)
-        position = {n: k for k, n in enumerate(z["noms"])}
-        if all(n in position for n in sous.nom_image):
-            print(f"Cache relu : {cache}")
-            return z["couleur"][[position[n] for n in sous.nom_image]].astype(np.float32)
-    from dinov2_explorer import Dino, tout_embedder
+        noms, vecteurs = list(z["noms"]), z["couleur"]
+    position = {n: k for k, n in enumerate(noms)}
+    manquants = sous[~sous.nom_image.isin(position)]
+    if len(manquants):
+        from dinov2_explorer import Dino, tout_embedder
 
-    print(f"Calcul des embeddings DINOv2 pour {len(sous)} images {gross}...")
-    dino = Dino(taille)
-    chemins = [racine / i / n for i, n in zip(sous.id_individu, sous.nom_image)]
-    e = tout_embedder(dino, chemins, "couleur")
-    np.savez_compressed(cache, noms=np.array(sous.nom_image), couleur=e.astype(np.float16))
-    print(f"Cache écrit : {cache}")
-    return e.astype(np.float32)
+        print(f"Calcul des embeddings DINOv2 pour {len(manquants)} nouvelles images {gross}...")
+        chemins = [racine / i / n for i, n in zip(manquants.id_individu, manquants.nom_image)]
+        e = tout_embedder(Dino(taille), chemins, "couleur")
+        noms = noms + list(manquants.nom_image)
+        vecteurs = np.concatenate([vecteurs, e.astype(np.float16)]) if len(vecteurs) else e.astype(np.float16)
+        np.savez_compressed(cache, noms=np.array(noms), couleur=vecteurs)
+        print(f"Cache complété : {cache}")
+        position = {n: k for k, n in enumerate(noms)}
+    else:
+        print(f"Cache relu : {cache}")
+    return vecteurs[[position[n] for n in sous.nom_image]].astype(np.float32)
 
 
 POIDS = "equilibre"  # "equilibre" : chaque catégorie pèse autant ; "aucun" : chaque image pèse autant
