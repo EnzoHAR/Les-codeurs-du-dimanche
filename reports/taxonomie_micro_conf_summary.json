@@ -1,0 +1,62 @@
+{
+  "classe": {
+    "conf_threshold": 0.5,
+    "n_img_scored": 981,
+    "img_acc": 0.9083,
+    "img_f1_macro": 0.9056,
+    "n_groups_scored": 27,
+    "grp_acc": 0.9259,
+    "grp_f1_macro": 0.9258,
+    "n_groups_ge2_indiv": 27,
+    "grp_acc_ge2_indiv": 0.9259,
+    "grp_f1_ge2_indiv": 0.9258
+  },
+  "ordre": {
+    "conf_threshold": 0.5,
+    "n_img_scored": 981,
+    "img_acc": 0.8777,
+    "img_f1_macro": 0.5317,
+    "n_groups_scored": 27,
+    "grp_acc": 0.8519,
+    "grp_f1_macro": 0.5177,
+    "n_groups_ge2_indiv": 24,
+    "grp_acc_ge2_indiv": 0.9583,
+    "grp_f1_ge2_indiv": 0.958
+  },
+  "famille": {
+    "conf_threshold": 0.5,
+    "n_img_scored": 834,
+    "img_acc": 0.8094,
+    "img_f1_macro": 0.4197,
+    "n_groups_scored": 22,
+    "grp_acc": 0.8182,
+    "grp_f1_macro": 0.4081,
+    "n_groups_ge2_indiv": 18,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0
+  },
+  "genre": {
+    "conf_threshold": 0.5,
+    "n_img_scored": 669,
+    "img_acc": 0.7623,
+    "img_f1_macro": 0.323,
+    "n_groups_scored": 17,
+    "grp_acc": 0.7647,
+    "grp_f1_macro": 0.3094,
+    "n_groups_ge2_indiv": 13,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0
+  },
+  "espece": {
+    "conf_threshold": 0.5,
+    "n_img_scored": 327,
+    "img_acc": 0.3761,
+    "img_f1_macro": 0.4653,
+    "n_groups_scored": 10,
+    "grp_acc": 0.5,
+    "grp_f1_macro": 0.4864,
+    "n_groups_ge2_indiv": 8,
+    "grp_acc_ge2_indiv": 0.5,
+    "grp_f1_ge2_indiv": 0.3333
+  }
+}

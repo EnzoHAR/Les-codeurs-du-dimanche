@@ -1,0 +1,120 @@
+{
+  "classe": {
+    "conf_threshold": 0.85,
+    "n_img_scored": 837,
+    "img_acc": 1.0,
+    "img_f1_macro": 1.0,
+    "n_groups_scored": 23,
+    "grp_acc": 1.0,
+    "grp_f1_macro": 1.0,
+    "n_groups_ge2_indiv": 23,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0,
+    "groups_per_taxon": {
+      "Bivalve": 15,
+      "Gasteropode": 12
+    },
+    "singleton_taxa": []
+  },
+  "ordre": {
+    "conf_threshold": 0.85,
+    "n_img_scored": 702,
+    "img_acc": 0.9786,
+    "img_f1_macro": 0.9829,
+    "n_groups_scored": 18,
+    "grp_acc": 0.9444,
+    "grp_f1_macro": 0.9495,
+    "n_groups_ge2_indiv": 18,
+    "grp_acc_ge2_indiv": 0.9444,
+    "grp_f1_ge2_indiv": 0.9495,
+    "groups_per_taxon": {
+      "Pteriida": 7,
+      "Trochida": 6,
+      "Lepetellida": 6,
+      "Veneroida": 5,
+      "Ostreida": 1,
+      "Pectinida": 1,
+      "Unionoida": 1
+    },
+    "singleton_taxa": [
+      "Ostreida",
+      "Pectinida",
+      "Unionoida"
+    ]
+  },
+  "famille": {
+    "conf_threshold": 0.85,
+    "n_img_scored": 612,
+    "img_acc": 0.8873,
+    "img_f1_macro": 0.5955,
+    "n_groups_scored": 16,
+    "grp_acc": 0.875,
+    "grp_f1_macro": 0.5846,
+    "n_groups_ge2_indiv": 14,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0,
+    "groups_per_taxon": {
+      "Pteriidae": 7,
+      "Haliotidae": 6,
+      "Veneridae": 5,
+      "Calliostomatidae": 1,
+      "Anomiidae": 1,
+      "Margaritiferidae": 1,
+      "Trochidae": 1
+    },
+    "singleton_taxa": [
+      "Calliostomatidae",
+      "Anomiidae",
+      "Margaritiferidae",
+      "Trochidae"
+    ]
+  },
+  "genre": {
+    "conf_threshold": 0.85,
+    "n_img_scored": 579,
+    "img_acc": 0.8808,
+    "img_f1_macro": 0.4944,
+    "n_groups_scored": 15,
+    "grp_acc": 0.8667,
+    "grp_f1_macro": 0.4808,
+    "n_groups_ge2_indiv": 13,
+    "grp_acc_ge2_indiv": 1.0,
+    "grp_f1_ge2_indiv": 1.0,
+    "groups_per_taxon": {
+      "Pinctada": 7,
+      "Haliotis": 6,
+      "Calliostoma": 1,
+      "Anomia": 1,
+      "Margaritifera": 1,
+      "Trochus": 1
+    },
+    "singleton_taxa": [
+      "Calliostoma",
+      "Anomia",
+      "Margaritifera",
+      "Trochus"
+    ]
+  },
+  "espece": {
+    "conf_threshold": 0.85,
+    "n_img_scored": 177,
+    "img_acc": 0.5424,
+    "img_f1_macro": 0.5595,
+    "n_groups_scored": 6,
+    "grp_acc": 0.6667,
+    "grp_f1_macro": 0.5833,
+    "n_groups_ge2_indiv": 4,
+    "grp_acc_ge2_indiv": 0.75,
+    "grp_f1_ge2_indiv": 0.7333,
+    "groups_per_taxon": {
+      "margaritifera": 4,
+      "maxima": 4,
+      "niloticus": 1,
+      "tuberculata": 1
+    },
+    "singleton_taxa": [
+      "niloticus",
+      "tuberculata"
+    ]
+  }
+}
