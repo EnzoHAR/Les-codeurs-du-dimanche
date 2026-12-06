@@ -210,7 +210,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
    <p class="sub">Un résultat par rang taxonomique, de la classe à l'espèce.</p>
    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">En attente d'un dossier d'images.</span></div>
    <div class="infos" id="infos" hidden></div>
-   <table class="stack"><thead><tr><th scope="col">Rang</th><th scope="col">Prédiction</th><th scope="col">Certitude</th></tr></thead><tbody id="tbody"></tbody></table>
+   <table class="stack"><thead><tr><th scope="col">Rang</th><th scope="col">Prédiction</th><th scope="col" class="thCert">Certitude par rang</th></tr></thead><tbody id="tbody"></tbody></table>
    <p class="note">La certitude n'est pas une garantie : le modèle a été entraîné sur 28 coquillages seulement. Les réglages du seuil sont dans la page Paramètres.</p>
   </section>
  </div>
@@ -264,6 +264,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 @media(max-width:520px){.cats div{grid-template-columns:minmax(0,1fr)}}
 .lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;list-style:none;padding:0;margin:0}
 .lims li{padding:16px 18px;border-radius:16px;background:color-mix(in oklab,var(--gold) 16%,var(--bg2));border:1px solid var(--line);font-size:15px}
+.conso li{background:color-mix(in oklab,var(--aqua) 16%,var(--bg2))}
 .lims b{display:block;font:600 19px "Cormorant Garamond",serif;margin-bottom:4px}
 </style>
 <section class="page" id="p-fonctionnement">
@@ -315,11 +316,11 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
  
   <section>
    <h2>Quand Iris préfère se taire</h2>
-   <p class="lead">À chaque rang, Iris regarde sa certitude. Si cette certitude passe sous le seuil (50 % par défaut), Iris s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où elle s'arrête.</p>
+   <p class="lead">À chaque rang, Iris regarde sa certitude. Si cette certitude passe sous le seuil (50 % par défaut pour la certitude par rang, 30 % pour la certitude cumulée, au choix dans les Paramètres), Iris s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où Iris s'arrête.</p>
    <div class="ex">
     <ol class="path" id="exPath"></ol>
     <div class="exctl">
-     <label for="exSeuil">Seuil de certitude <output id="exOut">50 %</output></label>
+     <label for="exSeuil"><span id="exNom">Seuil de certitude par rang</span> <output id="exOut">50 %</output></label>
      <input type="range" id="exSeuil" min="0" max="100" step="1" value="50">
      <p id="exMsg"></p>
      <p>Exemple de réponse pour un ormeau analysé avec 4 images. Chaque pourcentage compare la catégorie à toutes celles du même rang : il peut monter ou descendre d'un rang à l'autre.</p>
@@ -348,6 +349,19 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
     <li><b>Des images comparables</b>Les images doivent venir du même microscope, aux mêmes grossissements, et être nettes. Avec une autre séance de prise de vue, 16 coquillages sur 18 restent bien classés.</li>
    </ul>
   </section>
+
+  <section>
+   <h2>Ce que consomme une identification</h2>
+   <p>Iris tourne sur le processeur d'un ordinateur portable ordinaire, sans carte graphique, sans serveur et sans internet. Nous avons mesuré une identification complète.</p>
+   <ul class="lims conso">
+    <li><b>≈ 0,16 Wh par coquillage</b>Avec le modèle x200 (9 images, environ 10 secondes). Le modèle à 3 grossissements, qui lit 27 images, consomme environ 0,4 Wh, pour une réponse qui n'est pas meilleure.</li>
+    <li><b>Une ampoule LED allumée une minute</b>Une ampoule LED de 10 W allumée pendant une minute consomme la même énergie qu'une identification.</li>
+    <li><b>≈ 1 % d'une recharge de téléphone</b>Une recharge complète de smartphone demande environ 10 à 17 Wh : avec la même énergie, Iris identifie 60 à 100 coquillages.</li>
+    <li><b>Un café pour environ 100 coquillages</b>Une machine à expresso tire environ 1 450 W pendant quelques dizaines de secondes, soit au moins 12 à 15 Wh par tasse, sans compter sa mise en chauffe.</li>
+    <li><b>Un lave-vaisselle pour plus de 7 000 coquillages</b>Un cycle éco consomme en moyenne 1,16 kWh (ADEME). Au rythme d'un musée qui identifie 500 coquillages par an, c'est plus de 14 ans d'utilisation d'Iris.</li>
+   </ul>
+   <p class="note">Mesures faites sur notre portable avec CodeCarbon (processeur et mémoire). Le vrai coût est ailleurs : la fabrication de l'ordinateur et la prise de vue. C'est pourquoi Iris tourne sur un ordinateur existant et n'a besoin que des images x200.</p>
+  </section>
  </div>
 </section>
  
@@ -363,6 +377,9 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 .duo .card h3{font-size:26px;margin-bottom:6px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in oklab,var(--aqua) 30%,var(--bg2));margin-bottom:10px}
 .prose h2.sec{font-size:30px;margin:8px 0 14px}
+.guide-l{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
+.guide-l li{margin:6px 0}
+.duo .card p{margin:0 0 6px;font-size:15px}
 </style>
 <section class="page" id="p-guide">
  <header class="head">
@@ -379,13 +396,42 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
   </ol>
   <h2 class="sec">Quelles images fournir</h2>
   <div class="duo">
-   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><span class="ph-text">[Insérer ici les explications sur les photos macro : cadrage, éclairage, fond, angles de vue…]</span></div>
-   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><span class="ph-text">[Insérer ici les explications sur les images micro : grossissements (200×200, 200×500, 200×1500), zones à cibler…]</span></div>
+   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><p>Les photos macro montrent l'aspect de la nacre, en particulier son irisation. Iris ne s'en sert pas pour identifier le coquillage : la microscopie suffit et reste indispensable. Elles restent utiles pour documenter la pièce.</p>
+    <ul class="guide-l">
+     <li><b>5 angles d'éclairage suffisent</b>, entre 20° et 60° (20, 30, 40, 50, 60°). C'est là que la nacre s'irise et que les coquillages se distinguent le plus ; aux angles extrêmes, ils se ressemblent tous.</li>
+     <li><b>3 expositions par angle</b> : la plus courte, une moyenne et la plus longue, fusionnées ensuite en une seule image. Une seule photo ne suffit pas, cinq n'apportent rien de plus.</li>
+     <li>Soit <b>15 photos par coquillage au lieu de 83</b> en moyenne, et une séance d'environ 4 minutes au lieu de 19.</li>
+     <li>Cadrer toute la coquille, face nacrée visible, sur un <b>fond noir uniforme</b>.</li>
+    </ul></div>
+   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><p>Ce sont les images que lit Iris. Au microscope, la texture de la nacre change d'une espèce à l'autre.</p>
+    <ul class="guide-l">
+     <li><b>Le grossissement x200 suffit.</b> En validation, il fait au moins aussi bien que les trois grossissements réunis, avec trois fois moins de photos. Le x500 n'apporte presque rien et le x1500 dégrade même le résultat.</li>
+     <li><b>Environ 9 zones par coquillage, 5 au minimum.</b> Au-delà de 5 photos x200, la réponse ne s'améliore presque plus ; avec 1 ou 2, la certitude est peu fiable.</li>
+     <li>Choisir des <b>zones nettes et variées</b> de la nacre, réparties sur la pièce, plutôt que plusieurs vues du même endroit.</li>
+     <li>Garder le <b>fichier TIFF d'origine</b> (2 048 x 1 536 pixels), nommé avec son grossissement : <code>…_200x200.tif</code>.</li>
+     <li>Le modèle « 3 grossissements » attend aussi des <code>…_200x500.tif</code> et <code>…_200x1500.tif</code>, mais il n'est pas plus précis.</li>
+    </ul></div>
   </div>
   <h2 class="sec">Comment prendre les photos</h2>
-  <p><span class="ph-text">[Insérer ici les explications sur comment prendre les photos et quel type de photo marche le mieux…]</span></p>
+  <p>Iris a appris sur des images prises dans des conditions précises. Plus une nouvelle photo leur ressemble, plus la réponse est fiable. Nous avons constaté que le jour de prise de vue change déjà un peu la lumière, la teinte et la netteté des images, et que la seule erreur grave du modèle vient d'une séance à part, aux images moins nettes.</p>
+  <ul class="guide-l">
+   <li><b>Au microscope</b> : le même microscope, le même objectif et le même éclairage que pour les images d'entraînement, au grossissement x200. Faire la mise au point avec soin sur chaque zone.</li>
+   <li><b>Garder les mêmes réglages d'une séance à l'autre</b> : intensité de l'éclairage, balance des blancs, exposition. Les noter, pour pouvoir les reproduire.</li>
+   <li><b>Laisser les inscriptions du microscope</b> (date, objectif, barre d'échelle) : Iris ne regarde que le centre de l'image, il n'y a rien à recadrer.</li>
+   <li><b>En macro</b> : appareil en mode manuel, ISO 100, même éclairage pour tous les coquillages (panneau LED lumière du jour), même ouverture pour tous, et seule la vitesse change pour les 3 expositions.</li>
+   <li><b>Un dossier par coquillage</b>, qui ne contient que ses images.</li>
+   <li><b>Vérifier que chaque fichier s'ouvre</b> avant de ranger la séance : quelques fichiers du jeu de données étaient corrompus.</li>
+  </ul>
   <h2 class="sec" style="margin-top:28px">À éviter</h2>
-  <p><span class="ph-text">[Insérer ici les erreurs fréquentes : flou, reflets, surexposition, plusieurs individus dans un même dossier…]</span></p>
+  <ul class="guide-l">
+   <li><b>Mélanger deux coquillages</b> dans un même dossier : leurs images sont moyennées ensemble, la réponse est fausse.</li>
+   <li><b>Des images floues</b> ou mal mises au point : elles font perdre confiance au modèle, voire le trompent.</li>
+   <li><b>Recadrer, redimensionner, retoucher</b> (contraste, couleurs) ou <b>convertir en JPG ou PNG</b> : l'échelle et la texture changent, et Iris ignore ces formats.</li>
+   <li><b>Renommer les fichiers</b> sans le grossissement (<code>_200x200</code>) : Iris ne sait plus quelles images lire.</li>
+   <li><b>Changer de microscope ou de grossissement</b> sans prévenir : le modèle n'a jamais vu ces images.</li>
+   <li><b>Des zones brûlées ou trop sombres</b> : en macro, les expositions extrêmes ne servent qu'à la fusion, jamais seules.</li>
+   <li><b>Se fier aveuglément à la certitude</b> : c'est une indication, pas une garantie. Une réponse partielle (« je ne sais pas » à partir d'un rang) est un résultat normal.</li>
+  </ul>
  </div>
 </section>
  
@@ -424,7 +470,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
    <p class="sub">Individu sélectionné : <b id="juryNom">aucun</b></p>
    <div class="status" id="statusJ"><span class="dot"></span><span id="statusJTxt">Sélectionnez un individu.</span></div>
    <div class="infos" id="infosJ" hidden></div>
-   <table class="stack"><thead><tr><th scope="col">Rang</th><th scope="col">Prédiction</th><th scope="col">Certitude</th></tr></thead><tbody id="tbodyJ"></tbody></table>
+   <table class="stack"><thead><tr><th scope="col">Rang</th><th scope="col">Prédiction</th><th scope="col" class="thCert">Certitude par rang</th></tr></thead><tbody id="tbodyJ"></tbody></table>
    <p class="note">Mêmes réglages de seuil que la page Identifier (voir Paramètres).</p>
   </section>
  </div>
@@ -476,9 +522,17 @@ details.adv summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32p
    <h2>Certitude</h2>
    <p class="sub">Sous le seuil, Iris ne répond pas pour ce rang ni pour ceux du dessous.</p>
    <div class="field">
+    <label for="typeCert">Certitude affichée</label>
+    <select id="typeCert">
+     <option value="rang">Certitude par rang (seuil 50 %)</option>
+     <option value="cumul">Certitude cumulée (seuil 30 %)</option>
+    </select>
+    <p class="hint"><b>Par rang</b> : la certitude de chaque rang pris seul, par exemple « Haliotis » parmi tous les genres. Elle peut monter d'un rang à l'autre. <b>Cumulée</b> : la certitude de tout le chemin depuis la classe, obtenue en multipliant les certitudes des rangs du dessus. Elle ne fait que baisser jusqu'à l'espèce, d'où un seuil plus bas. Les deux réglages donnent à peu près autant de réponses ; celui par rang se trompe un peu moins en validation.</p>
+   </div>
+   <div class="field">
     <label for="seuil">Seuil de certitude <output id="seuilOut">50 %</output></label>
-    <div class="rangewrap"><input type="range" id="seuil" min="0" max="100" step="1" value="50"><span class="mark" style="left:50%">validé</span></div>
-    <p class="hint" style="margin-top:20px">50 % est le seuil validé. Entre 40 et 70 %, Iris s'abstient bien face aux coquillages qu'elle ne connaît pas. Plus haut, elle se tait aussi sur des coquillages qu'elle aurait bien classés.</p>
+    <div class="rangewrap"><input type="range" id="seuil" min="0" max="100" step="1" value="50"><span class="mark" id="seuilMark" style="left:50%">validé</span></div>
+    <p class="hint" id="seuilAide" style="margin-top:20px"></p>
     <details class="adv">
      <summary>Un seuil différent par rang</summary>
      <p class="hint">Non testé : il est conseillé de garder la même valeur partout. Le curseur ci-dessus remet tous les rangs à sa valeur.</p>
@@ -558,11 +612,17 @@ async function predireJury(individu, params){
 }
 /* Seuil appliqué côté page (doc « Brancher le modèle », section Paramètres).
    Dès qu'un rang est sous son seuil, les rangs du dessous deviennent incertains. */
+/* Certitude « cumulée » : produit des certitudes par rang le long du chemin (classe x ordre x ...).
+   Les alternatives d'un rang sont multipliées par la certitude cumulée du rang du dessus. */
 function appliquerSeuil(brut, params){
-  const res={};let incertain=false;
+  const res={};let incertain=false,cumul=1;
   for(const [k] of RANGS){
-    const r=brut[k];
+    let r=brut[k];
     if(!r){res[k]={etat:"nr"};continue}                       // l'arbre s'arrête ici
+    if(params.certitude==="cumul"){
+      const haut=cumul;cumul*=r.p;
+      r={...r,p:cumul,alternatives:(r.alternatives||[]).map(a=>({...a,p:a.p*haut}))};
+    }
     incertain=incertain||r.p<params.seuils[k]/100;
     if(!incertain)res[k]={...r,etat:"ok"};
     else if(params.sousSeuil==="afficher")res[k]={...r,etat:"afficher"};
@@ -732,8 +792,8 @@ async function lancerAnalyse(c,n,appel){
     for(const [k] of RANGS){const r=res[k];if(r.etat==="nr")continue;if(r.etat!=="ok"){arret=true;break}dernier=r}
     let phrase=null;
     if(arret)phrase=dernier
-      ?"Le modèle reconnaît : "+joli(dernier.label)+", mais ne va pas plus loin avec assez de certitude (seuil "+params.seuil+" %). C'est une réponse normale, pas une panne."
-      :"Le modèle ne donne aucune réponse assez sûre pour ce coquillage (seuil "+params.seuil+" %).";
+      ?"Le modèle reconnaît : "+joli(dernier.label)+", mais ne va pas plus loin avec assez de certitude ("+CERT[params.certitude].nom.toLowerCase()+", seuil "+params.seuil+" %). C'est une réponse normale, pas une panne."
+      :"Le modèle ne donne aucune réponse assez sûre pour ce coquillage ("+CERT[params.certitude].nom.toLowerCase()+", seuil "+params.seuil+" %).";
     const ign=brut.images_ignorees||[];
     montrerInfos(c.infos,[phrase,
       ign.length?ign.length+" fichier(s) ignoré(s) (format, nom sans grossissement ou grossissement non lu par ce modèle) : "+ign.slice(0,6).join(", ")+(ign.length>6?"…":""):null,
@@ -796,39 +856,61 @@ $("lancerJury").onclick=()=>{
 };
  
 /* ---------- page Paramètres ---------- */
-const DEF={modele:"x200",seuil:50,seuils:{classe:50,ordre:50,famille:50,genre:50,espece:50},sousSeuil:"remonter",topk:3};
+var exPret=false;   // l'exemple de la page Fonctionnement est prêt
+const CERT={rang:{nom:"Certitude par rang",seuil:50,
+    aide:"50 % est le seuil validé pour la certitude par rang. Entre 40 et 70 %, Iris s'abstient bien face aux coquillages qu'elle ne connaît pas. Plus haut, elle se tait aussi sur des coquillages qu'elle aurait bien classés."},
+  cumul:{nom:"Certitude cumulée",seuil:30,
+    aide:"30 % est le seuil conseillé pour la certitude cumulée : Iris répond alors à peu près aussi souvent qu'avec 50 % par rang (en validation, 81 réponses dont 3 fausses, contre 79 dont 1). Avec 50 % cumulés, elle perdrait surtout des réponses justes au genre et à l'espèce."}};
+const typeCert=()=>CERT[$("typeCert").value]?$("typeCert").value:"rang";
+function majCertitude(seuilParDefaut){
+  const c=CERT[typeCert()];
+  if(seuilParDefaut){$("seuil").value=c.seuil;$("seuilOut").textContent=c.seuil+" %";RANGS.forEach(([k])=>$("s-"+k).value=c.seuil)}
+  $("seuilMark").style.left=c.seuil+"%";$("seuilMark").textContent=typeCert()==="rang"?"validé":"conseillé";
+  $("seuilAide").textContent=c.aide;
+  document.querySelectorAll(".thCert").forEach(th=>th.textContent=c.nom);
+  if(exPret)majExemple(true);
+}
+const DEF={modele:"x200",certitude:"rang",seuil:50,seuils:{classe:50,ordre:50,famille:50,genre:50,espece:50},sousSeuil:"remonter",topk:3};
 $("seuilsRang").innerHTML=RANGS.map(([k,n])=>'<div><span>'+n+'</span><input type="number" min="0" max="100" id="s-'+k+'" aria-label="Seuil '+n+' en %"></div>').join("");
 function ecrireParams(p){
   $("modele").value=MODELES[p.modele]?p.modele:"x200";majFormats();
+  $("typeCert").value=CERT[p.certitude]?p.certitude:"rang";
   $("seuil").value=p.seuil;$("seuilOut").textContent=p.seuil+" %";
   RANGS.forEach(([k])=>$("s-"+k).value=p.seuils[k]);
   $("sousSeuil").value=p.sousSeuil;$("topk").value=p.topk;$("topkOut").textContent=p.topk;
+  majCertitude(false);
 }
 function lireParams(){
   const s={};RANGS.forEach(([k])=>{const v=+$("s-"+k).value;s[k]=isFinite(v)?Math.max(0,Math.min(100,v)):50});
-  return{modele:modeleCourant(),seuil:+$("seuil").value,seuils:s,sousSeuil:$("sousSeuil").value,topk:+$("topk").value};
+  return{modele:modeleCourant(),certitude:typeCert(),seuil:+$("seuil").value,seuils:s,sousSeuil:$("sousSeuil").value,topk:+$("topk").value};
 }
 $("seuil").addEventListener("input",e=>{const v=e.target.value;$("seuilOut").textContent=v+" %";RANGS.forEach(([k])=>$("s-"+k).value=v)});
 $("topk").addEventListener("input",e=>$("topkOut").textContent=e.target.value);
 $("modele").addEventListener("change",majFormats);
+$("typeCert").addEventListener("change",()=>majCertitude(true));
 $("saveP").onclick=()=>{try{localStorage.setItem("irisParams2",JSON.stringify(lireParams()));$("savedP").textContent="Réglages enregistrés dans ce navigateur."}
   catch(e){$("savedP").textContent="Impossible d'enregistrer dans ce navigateur ; les réglages restent actifs jusqu'à la fermeture de la page."}};
-$("resetP").onclick=()=>{ecrireParams(DEF);$("savedP").textContent="Valeurs par défaut rétablies (modèle x200 seul, seuil 50 %, arrêt au dernier rang sûr, 3 propositions)."};
+$("resetP").onclick=()=>{ecrireParams(DEF);$("savedP").textContent="Valeurs par défaut rétablies (modèle x200 seul, certitude par rang, seuil 50 %, arrêt au dernier rang sûr, 3 propositions)."};
 let init=DEF;try{const s=JSON.parse(localStorage.getItem("irisParams2")||"null");if(s)init={...DEF,...s,seuils:{...DEF.seuils,...(s.seuils||{})}}}catch(e){}
 ecrireParams(init);
  
 /* ---------- page Fonctionnement : exemple interactif ---------- */
 const EXEMPLE=[["Classe","Gasteropode",.9281],["Ordre","Lepetellida",.9067],["Famille","Haliotidae",.9081],["Genre","Haliotis",.9185],["Espèce","Haliotis tuberculata",.9401]];
-$("exPath").innerHTML=EXEMPLE.map(([r,l,p],i)=>'<li'+(i>2?' class="sp"':'')+'><span class="dot">'+(i+1)+'</span><span><small>'+r+'</small><span class="nm">'+joli(l)+'</span></span><span class="v">'+pc(p)+'</span></li>').join("");
-function majExemple(){
+/* valeurs affichées selon le réglage « Certitude affichée » (par rang, ou cumulée = produit le long du chemin) */
+function exValeurs(){let c=1;return EXEMPLE.map(([, ,p])=>typeCert()==="cumul"?(c*=p):p)}
+function majExemple(seuilParDefaut){
+  const val=exValeurs();
+  if(seuilParDefaut)$("exSeuil").value=CERT[typeCert()].seuil;
+  $("exNom").textContent="Seuil de "+CERT[typeCert()].nom.toLowerCase();
+  $("exPath").innerHTML=EXEMPLE.map(([r,l],i)=>'<li'+(i>2?' class="sp"':'')+'><span class="dot">'+(i+1)+'</span><span><small>'+r+'</small><span class="nm">'+joli(l)+'</span></span><span class="v">'+pc(val[i])+'</span></li>').join("");
   const v=+$("exSeuil").value;$("exOut").textContent=v+" %";
-  let stop=-1;EXEMPLE.forEach(([, ,p],i)=>{if(stop<0&&p<v/100)stop=i});
+  let stop=-1;val.forEach((p,i)=>{if(stop<0&&p<v/100)stop=i});
   [...$("exPath").children].forEach((li,i)=>li.classList.toggle("off",stop>=0&&i>=stop));
   $("exMsg").textContent=stop<0?"Iris répond jusqu'à l'espèce : "+EXEMPLE[4][1]+"."
     :stop===0?"Iris ne répond rien : même la classe est sous le seuil."
     :"Iris s'arrête après « "+joli(EXEMPLE[stop-1][1])+" » : le rang "+EXEMPLE[stop][0].toLowerCase()+" est sous le seuil.";
 }
-$("exSeuil").addEventListener("input",majExemple);majExemple();
+$("exSeuil").addEventListener("input",()=>majExemple(false));exPret=true;majExemple(true);
  
 /* ---------- démarrage ---------- */
 rendre();afficherPredictions(null);afficherPredictions(null,"tbodyJ");route();
@@ -838,4 +920,4 @@ if(location.hash==="#jury")chargerJury();
 </script>
 </body>
 </html>
- 
+ 

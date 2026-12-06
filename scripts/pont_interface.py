@@ -42,7 +42,10 @@ def hors_domaine(vecteurs, grossissements_images) -> np.ndarray:
             continue
         x = np.asarray(v, dtype=np.float32) - REF[f"moyenne_{g}"]
         x /= np.linalg.norm(x) + 1e-12
-        sortie[k] = float((REF[f"vecteurs_{g}"].astype(np.float32) @ x).max()) < float(REF[f"seuil_{g}"])
+        sim = float((REF[f"vecteurs_{g}"].astype(np.float32) @ x).max())
+        sortie[k] = sim < float(REF[f"seuil_{g}"])
+        print(f"  hors domaine ? {g} similarité max {sim:.3f} (seuil {float(REF[f'seuil_{g}']):.3f})"
+              + (" -> HORS DOMAINE" if sortie[k] else ""), flush=True)
     return sortie
 
 
