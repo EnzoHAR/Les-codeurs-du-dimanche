@@ -77,9 +77,13 @@ FROM base AS final
 COPY --chown=dev:dev src/ ./src/
 COPY --chown=dev:dev scripts/ ./scripts/
 COPY --chown=dev:dev models/ ./models/
+COPY --chown=dev:dev app/ ./app/
 USER dev
 # Image du jury : on interdit tout accès à Hugging Face, les poids sont déjà dans l'image
 ENV HF_HUB_OFFLINE=1
 
-# À remplacer par le point d'entrée réel de la solution (prédiction, appli, ...)
-CMD ["python", "scripts/check_env.py"]
+# Point d'entrée : l'interface Iris sur http://localhost:5000
+#   docker run --rm -p 5000:5000 les-codeurs-du-dimanche/iris:1.0
+# (jeu du jury en option : -v <dataset_jury>:/workspace/data/raw/dataset_jury:ro)
+EXPOSE 5000
+CMD ["python", "scripts/serveur_interface.py", "--host", "0.0.0.0", "--port", "5000"]

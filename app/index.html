@@ -149,7 +149,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
  <div class="grid2">
   <section class="card" aria-labelledby="t-depot">
    <h2 id="t-depot">Dossier de l'individu</h2>
-   <p class="sub">Images TIFF micro d'un seul coquillage, nommées <code>…_200x200.tif</code>, <code>…_200x500.tif</code> ou <code>…_200x1500.tif</code>. Envoyez les images d'origine, sans recadrage.</p>
+   <p class="sub">Images TIFF micro d'un seul coquillage, nommées <span id="txtFormats"><code>…_200x200.tif</code></span>. Envoyez les images d'origine, sans recadrage.</p>
    <div class="drop" id="drop">
     <div>
      <svg class="shell" viewBox="0 0 200 170" aria-hidden="true"><use href="#shellShape"/></svg>
@@ -264,6 +264,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 @media(max-width:520px){.cats div{grid-template-columns:minmax(0,1fr)}}
 .lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;list-style:none;padding:0;margin:0}
 .lims li{padding:16px 18px;border-radius:16px;background:color-mix(in oklab,var(--gold) 16%,var(--bg2));border:1px solid var(--line);font-size:15px}
+.conso li{background:color-mix(in oklab,var(--aqua) 16%,var(--bg2))}
 .lims b{display:block;font:600 19px "Cormorant Garamond",serif;margin-bottom:4px}
 </style>
 <section class="page" id="p-fonctionnement">
@@ -283,7 +284,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
       <text x="65" y="92" class="t" text-anchor="middle">×200</text><text x="97" y="92" class="t" text-anchor="middle">×500</text><text x="139" y="92" class="t" text-anchor="middle">×1500</text>
      </svg>
      <span class="k">1</span><b>Les images micro</b>
-     <p>Toutes les images du coquillage, aux trois grossissements. Iris ne garde que <strong>le centre</strong> de chaque image : les coins portent la date et la barre d'échelle.</p>
+     <p>Les images x200 du coquillage (ou les trois grossissements avec le modèle « 3 grossissements »). Iris ne garde que <strong>le centre</strong> de chaque image : les coins portent la date et la barre d'échelle.</p>
     </li>
     <li>
      <svg class="ill" viewBox="0 0 200 96" aria-hidden="true">
@@ -298,8 +299,8 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
      <svg class="ill" viewBox="0 0 200 96" aria-hidden="true">
       <text x="78" y="14" class="t" text-anchor="middle">×200</text><text x="120" y="14" class="t" text-anchor="middle">×500</text><text x="162" y="14" class="t" text-anchor="middle">×1500</text><text x="42" y="30" class="t" text-anchor="middle">C</text><circle cx="78" cy="26" r="5" class="n1"/><circle cx="120" cy="26" r="5" class="n2"/><circle cx="162" cy="26" r="5" class="n3"/><text x="42" y="44" class="t" text-anchor="middle">O</text><circle cx="78" cy="40" r="5" class="n2"/><circle cx="120" cy="40" r="5" class="n3"/><circle cx="162" cy="40" r="5" class="n4"/><text x="42" y="58" class="t" text-anchor="middle">F</text><circle cx="78" cy="54" r="5" class="n3"/><circle cx="120" cy="54" r="5" class="n4"/><circle cx="162" cy="54" r="5" class="n1"/><text x="42" y="72" class="t" text-anchor="middle">G</text><circle cx="78" cy="68" r="5" class="n4"/><circle cx="120" cy="68" r="5" class="n1"/><circle cx="162" cy="68" r="5" class="n2"/><text x="42" y="86" class="t" text-anchor="middle">E</text><circle cx="78" cy="82" r="5" class="n1"/><circle cx="120" cy="82" r="5" class="n2"/><circle cx="162" cy="82" r="5" class="n3"/>
      </svg>
-     <span class="k">3</span><b>15 petits classifieurs</b>
-     <p>Pour chaque rang et chaque grossissement, une <strong>régression logistique</strong> apprise sur nos coquillages transforme l'empreinte en probabilités. 5 rangs × 3 grossissements = 15.</p>
+     <span class="k">3</span><b>5 petits classifieurs</b>
+     <p>Pour chaque rang, une <strong>régression logistique</strong> apprise sur nos coquillages transforme l'empreinte en probabilités. Le modèle x200 seul en compte 5, un par rang. Le modèle à 3 grossissements en compte 15, un par rang et par grossissement.</p>
     </li>
     <li>
      <svg class="ill" viewBox="0 0 200 96" aria-hidden="true">
@@ -315,7 +316,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
  
   <section>
    <h2>Quand Iris préfère se taire</h2>
-   <p class="lead">À chaque rang, Iris regarde sa certitude. Si elle passe sous le seuil (50 % par défaut), il s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où il s'arrête.</p>
+   <p class="lead">À chaque rang, Iris regarde sa certitude. Si cette certitude passe sous le seuil (50 % par défaut), Iris s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où Iris s'arrête.</p>
    <div class="ex">
     <ol class="path" id="exPath"></ol>
     <div class="exctl">
@@ -342,11 +343,24 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
   <section>
    <h2>Ses limites</h2>
    <ul class="lims">
-    <li><b>Peu d'exemples</b>Iris a appris sur 27 coquillages seulement, et quatre familles n'en ont qu'un. Face à une famille qu'il n'a jamais vue, il s'abstient dans 3 cas sur 4.</li>
+    <li><b>Peu d'exemples</b>Iris a appris sur 28 coquillages seulement, et quatre familles n'en ont qu'un. Face à une famille jamais vue, le bon comportement est de s'abstenir plutôt que de se tromper.</li>
     <li><b>La certitude n'est pas une garantie</b>En validation, une seule réponse donnée était fausse : un <i>Calliostoma</i> photographié lors d'une séance à part, classé Haliotidae avec 95 % de certitude.</li>
     <li><b>L'espèce, surtout pour les Pinctada</b>Iris distingue vraiment les espèces seulement pour <i>Pinctada maxima</i> et <i>P. margaritifera</i>. Chacune vient d'un seul lot de musée : il reconnaît peut-être le lot autant que l'espèce.</li>
     <li><b>Des images comparables</b>Les images doivent venir du même microscope, aux mêmes grossissements, et être nettes. Avec une autre séance de prise de vue, 16 coquillages sur 18 restent bien classés.</li>
    </ul>
+  </section>
+
+  <section>
+   <h2>Ce que consomme une identification</h2>
+   <p>Iris tourne sur le processeur d'un ordinateur portable ordinaire, sans carte graphique, sans serveur et sans internet. Nous avons mesuré une identification complète.</p>
+   <ul class="lims conso">
+    <li><b>≈ 0,16 Wh par coquillage</b>Avec le modèle x200 (9 images, environ 10 secondes). Le modèle à 3 grossissements, qui lit 27 images, consomme environ 0,4 Wh, pour une réponse qui n'est pas meilleure.</li>
+    <li><b>Une ampoule LED allumée une minute</b>Une ampoule LED de 10 W allumée pendant une minute consomme la même énergie qu'une identification.</li>
+    <li><b>≈ 1 % d'une recharge de téléphone</b>Une recharge complète de smartphone demande environ 10 à 17 Wh : avec la même énergie, Iris identifie 60 à 100 coquillages.</li>
+    <li><b>Un café pour environ 100 coquillages</b>Une machine à expresso tire environ 1 450 W pendant quelques dizaines de secondes, soit au moins 12 à 15 Wh par tasse, sans compter sa mise en chauffe.</li>
+    <li><b>Un lave-vaisselle pour plus de 7 000 coquillages</b>Un cycle éco consomme en moyenne 1,16 kWh (ADEME). Au rythme d'un musée qui identifie 500 coquillages par an, c'est plus de 14 ans d'utilisation d'Iris.</li>
+   </ul>
+   <p class="note">Mesures faites sur notre portable avec CodeCarbon (processeur et mémoire). Le vrai coût est ailleurs : la fabrication de l'ordinateur et la prise de vue. C'est pourquoi Iris tourne sur un ordinateur existant et n'a besoin que des images x200.</p>
   </section>
  </div>
 </section>
@@ -363,6 +377,9 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 .duo .card h3{font-size:26px;margin-bottom:6px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in oklab,var(--aqua) 30%,var(--bg2));margin-bottom:10px}
 .prose h2.sec{font-size:30px;margin:8px 0 14px}
+.guide-l{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
+.guide-l li{margin:6px 0}
+.duo .card p{margin:0 0 6px;font-size:15px}
 </style>
 <section class="page" id="p-guide">
  <header class="head">
@@ -379,13 +396,42 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
   </ol>
   <h2 class="sec">Quelles images fournir</h2>
   <div class="duo">
-   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><span class="ph-text">[Insérer ici les explications sur les photos macro : cadrage, éclairage, fond, angles de vue…]</span></div>
-   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><span class="ph-text">[Insérer ici les explications sur les images micro : grossissements (200×200, 200×500, 200×1500), zones à cibler…]</span></div>
+   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><p>Les photos macro montrent l'aspect de la nacre, en particulier son irisation. Iris ne s'en sert pas pour identifier le coquillage : la microscopie suffit et reste indispensable. Elles restent utiles pour documenter la pièce.</p>
+    <ul class="guide-l">
+     <li><b>5 angles d'éclairage suffisent</b>, entre 20° et 60° (20, 30, 40, 50, 60°). C'est là que la nacre s'irise et que les coquillages se distinguent le plus ; aux angles extrêmes, ils se ressemblent tous.</li>
+     <li><b>3 expositions par angle</b> : la plus courte, une moyenne et la plus longue, fusionnées ensuite en une seule image. Une seule photo ne suffit pas, cinq n'apportent rien de plus.</li>
+     <li>Soit <b>15 photos par coquillage au lieu de 83</b> en moyenne, et une séance d'environ 4 minutes au lieu de 19.</li>
+     <li>Cadrer toute la coquille, face nacrée visible, sur un <b>fond noir uniforme</b>.</li>
+    </ul></div>
+   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><p>Ce sont les images que lit Iris. Au microscope, la texture de la nacre change d'une espèce à l'autre.</p>
+    <ul class="guide-l">
+     <li><b>Le grossissement x200 suffit.</b> En validation, il fait au moins aussi bien que les trois grossissements réunis, avec trois fois moins de photos. Le x500 n'apporte presque rien et le x1500 dégrade même le résultat.</li>
+     <li><b>Environ 9 zones par coquillage, 5 au minimum.</b> Au-delà de 5 photos x200, la réponse ne s'améliore presque plus ; avec 1 ou 2, la certitude est peu fiable.</li>
+     <li>Choisir des <b>zones nettes et variées</b> de la nacre, réparties sur la pièce, plutôt que plusieurs vues du même endroit.</li>
+     <li>Garder le <b>fichier TIFF d'origine</b> (2 048 x 1 536 pixels), nommé avec son grossissement : <code>…_200x200.tif</code>.</li>
+     <li>Le modèle « 3 grossissements » attend aussi des <code>…_200x500.tif</code> et <code>…_200x1500.tif</code>, mais il n'est pas plus précis.</li>
+    </ul></div>
   </div>
   <h2 class="sec">Comment prendre les photos</h2>
-  <p><span class="ph-text">[Insérer ici les explications sur comment prendre les photos et quel type de photo marche le mieux…]</span></p>
+  <p>Iris a appris sur des images prises dans des conditions précises. Plus une nouvelle photo leur ressemble, plus la réponse est fiable. Nous avons constaté que le jour de prise de vue change déjà un peu la lumière, la teinte et la netteté des images, et que la seule erreur grave du modèle vient d'une séance à part, aux images moins nettes.</p>
+  <ul class="guide-l">
+   <li><b>Au microscope</b> : le même microscope, le même objectif et le même éclairage que pour les images d'entraînement, au grossissement x200. Faire la mise au point avec soin sur chaque zone.</li>
+   <li><b>Garder les mêmes réglages d'une séance à l'autre</b> : intensité de l'éclairage, balance des blancs, exposition. Les noter, pour pouvoir les reproduire.</li>
+   <li><b>Laisser les inscriptions du microscope</b> (date, objectif, barre d'échelle) : Iris ne regarde que le centre de l'image, il n'y a rien à recadrer.</li>
+   <li><b>En macro</b> : appareil en mode manuel, ISO 100, même éclairage pour tous les coquillages (panneau LED lumière du jour), même ouverture pour tous, et seule la vitesse change pour les 3 expositions.</li>
+   <li><b>Un dossier par coquillage</b>, qui ne contient que ses images.</li>
+   <li><b>Vérifier que chaque fichier s'ouvre</b> avant de ranger la séance : quelques fichiers du jeu de données étaient corrompus.</li>
+  </ul>
   <h2 class="sec" style="margin-top:28px">À éviter</h2>
-  <p><span class="ph-text">[Insérer ici les erreurs fréquentes : flou, reflets, surexposition, plusieurs individus dans un même dossier…]</span></p>
+  <ul class="guide-l">
+   <li><b>Mélanger deux coquillages</b> dans un même dossier : leurs images sont moyennées ensemble, la réponse est fausse.</li>
+   <li><b>Des images floues</b> ou mal mises au point : elles font perdre confiance au modèle, voire le trompent.</li>
+   <li><b>Recadrer, redimensionner, retoucher</b> (contraste, couleurs) ou <b>convertir en JPG ou PNG</b> : l'échelle et la texture changent, et Iris ignore ces formats.</li>
+   <li><b>Renommer les fichiers</b> sans le grossissement (<code>_200x200</code>) : Iris ne sait plus quelles images lire.</li>
+   <li><b>Changer de microscope ou de grossissement</b> sans prévenir : le modèle n'a jamais vu ces images.</li>
+   <li><b>Des zones brûlées ou trop sombres</b> : en macro, les expositions extrêmes ne servent qu'à la fusion, jamais seules.</li>
+   <li><b>Se fier aveuglément à la certitude</b> : c'est une indication, pas une garantie. Une réponse partielle (« je ne sais pas » à partir d'un rang) est un résultat normal.</li>
+  </ul>
  </div>
 </section>
  
@@ -461,6 +507,18 @@ details.adv summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32p
  </header>
  <div class="params">
   <section class="card">
+   <h2>Modèle</h2>
+   <p class="sub">Les deux modèles utilisent DINOv2 et une régression logistique. Ils diffèrent par les images qu'ils lisent.</p>
+   <div class="field">
+    <label for="modele">Modèle utilisé</label>
+    <select id="modele">
+     <option value="x200">x200 seul (recommandé)</option>
+     <option value="3gross">3 grossissements (x200, x500, x1500)</option>
+    </select>
+    <p class="hint">En validation (28 coquillages), le x200 seul fait au moins aussi bien que les trois grossissements réunis, à chaque rang, avec trois fois moins de photos. Le modèle « 3 grossissements » reste proposé pour comparer. Avec le x200 seul, les images x500 et x1500 sont ignorées.</p>
+   </div>
+  </section>
+  <section class="card">
    <h2>Certitude</h2>
    <p class="sub">Sous le seuil, Iris ne répond pas pour ce rang ni pour ceux du dessous.</p>
    <div class="field">
@@ -492,7 +550,6 @@ details.adv summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32p
    <h2>Fixé par le modèle</h2>
    <p class="sub">Ces choix font partie du modèle validé et ne se règlent pas.</p>
    <ul class="fixe">
-    <li><b>Modèle</b><span class="val">DINOv2 + régression logistique</span><span>Un seul modèle existe.</span></li>
     <li><b>Images utilisées</b><span class="val">Micro uniquement</span><span>Pas de modèle macro : seuls 5 coquillages ont des images macro.</span></li>
     <li><b>Combinaison des images</b><span class="val">Moyenne des probabilités</span><span>Toutes les images d'un coquillage comptent autant.</span></li>
     <li><b>Cohérence hiérarchique</b><span class="val">Toujours imposée</span><span>Le genre proposé appartient toujours à la famille proposée, et ainsi de suite, d'après l'arbre taxonomique officiel de l'équipe.</span></li>
@@ -537,12 +594,13 @@ async function predire(images, params){
   const fd=new FormData();
   images.forEach(f=>fd.append("images",f,f.name));
   fd.append("topk",params.topk);
+  fd.append("modele",params.modele);
   return appelServeur("/api/predire",{method:"POST",body:fd});
 }
 /* Page Jury : le serveur lit lui-même data/raw/dataset_jury/micro/<individu>/. */
 async function predireJury(individu, params){
   return appelServeur("/api/jury/predire",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({individu,topk:params.topk})});
+    body:JSON.stringify({individu,topk:params.topk,modele:params.modele})});
 }
 /* Seuil appliqué côté page (doc « Brancher le modèle », section Paramètres).
    Dès qu'un rang est sous son seuil, les rangs du dessous deviennent incertains. */
@@ -562,7 +620,17 @@ function appliquerSeuil(brut, params){
  
 const RANGS=[["classe","Classe"],["ordre","Ordre"],["famille","Famille"],["genre","Genre"],["espece","Espèce"]];
 const EXT=/\.(tiff?|png|jpe?g|webp|bmp|gif)$/i;
-const MICRO=/_200x(200|500|1500)\.tiff?$/i;   // seules images lues par le modèle
+/* Images lues par chaque modèle (réglage « Modèle » de la page Paramètres). */
+const MODELES={x200:{gross:["200"],nom:"x200 seul",peu:5,valide:"souvent 9 images x200"},
+  "3gross":{gross:["200","500","1500"],nom:"3 grossissements",peu:9,valide:"souvent 27 images"}};
+const modeleCourant=()=>MODELES[$("modele").value]?$("modele").value:"x200";
+const estMicro=nom=>new RegExp("_200x("+MODELES[modeleCourant()].gross.join("|")+")\\.tiff?$","i").test(nom);
+const nomsAttendus=()=>MODELES[modeleCourant()].gross.map(g=>"…_200x"+g+".tif").join(", ");
+function majFormats(){
+  $("txtFormats").innerHTML=MODELES[modeleCourant()].gross.map(g=>"<code>…_200x"+g+".tif</code>").join(", ");
+  if(images.length){rendre();setStatus("status",compteMicro()+" image(s) micro utilisables par le modèle "+MODELES[modeleCourant()].nom+".")}
+}
+const compteMicro=()=>images.filter(f=>estMicro(f.name)).length;
 const ACCENTS={Gasteropode:"Gastéropode"};
 const joli=l=>ACCENTS[l]||l;
 const pc=p=>String(Math.round(p*1000)/10).replace(".",",")+" %";
@@ -646,19 +714,19 @@ function ajouter(files,dossier){
   images=ok.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
   $("nomDossier").textContent=dossier||"Sélection manuelle";
   rendre();afficherPredictions(null);$("infos").hidden=true;
-  const n=images.filter(f=>MICRO.test(f.name)).length;
-  setStatus("status",n?n+" image(s) micro prêtes. Lancez l'identification.":"Aucune image micro utilisable : il faut des TIFF nommés …_200x200.tif, …_200x500.tif ou …_200x1500.tif.",false,!n);
+  const n=compteMicro();
+  setStatus("status",n?n+" image(s) micro prêtes. Lancez l'identification.":"Aucune image micro utilisable par ce modèle : il faut des TIFF nommés "+nomsAttendus()+".",false,!n);
 }
 function rendre(){
   const g=$("gallery");g.innerHTML="";
-  $("nbImages").textContent=images.length;$("nbOk").textContent=images.filter(f=>MICRO.test(f.name)).length;
+  $("nbImages").textContent=images.length;$("nbOk").textContent=compteMicro();
   $("poids").textContent=(images.reduce((s,f)=>s+f.size,0)/1048576).toFixed(1).replace(".",",")+" Mo";
   $("vider").hidden=!images.length;$("lancer").disabled=!images.length;
   if(!images.length){g.innerHTML='<div class="empty">Aucune image chargée pour l\'instant.</div>';$("nomDossier").textContent="—";return}
   images.forEach((f,i)=>{
     const d=document.createElement("div");d.className="thumb";
-    if(!MICRO.test(f.name)){d.classList.add("ko");const bd=document.createElement("span");bd.className="bad";bd.textContent="ignorée";
-      bd.title="Le modèle ne lit que les TIFF micro nommés …_200x200, …_200x500 ou …_200x1500";d.append(bd)}
+    if(!estMicro(f.name)){d.classList.add("ko");const bd=document.createElement("span");bd.className="bad";bd.textContent="ignorée";
+      bd.title="Le modèle "+MODELES[modeleCourant()].nom+" ne lit que les TIFF micro nommés "+nomsAttendus();d.append(bd)}
     const ph=document.createElement("div");ph.className="ph";ph.textContent="Chargement…";d.append(ph);
     vignette(f).then(url=>{
       if(!url){ph.textContent=(f.name.split(".").pop()||"").toUpperCase()+" · aperçu indisponible";ph.style.animation="none";return}
@@ -705,7 +773,7 @@ async function lancerAnalyse(c,n,appel){
     const res=appliquerSeuil(brut,params);
     afficherPredictions(res,c.tbody);
     const g=brut.grossissements?Object.entries(brut.grossissements).sort().map(([k,v])=>k+" : "+v).join(", "):"";
-    setStatus(c.status,"Identification terminée : "+brut.nb_images+" image(s) utilisée(s)"+(g?" ("+g+")":"")+(brut.temps_s!=null?", en "+String(brut.temps_s).replace(".",",")+" s.":"."));
+    setStatus(c.status,"Identification terminée (modèle "+MODELES[params.modele].nom+") : "+brut.nb_images+" image(s) utilisée(s)"+(g?" ("+g+")":"")+(brut.temps_s!=null?", en "+String(brut.temps_s).replace(".",",")+" s.":"."));
     let dernier=null,arret=false;
     for(const [k] of RANGS){const r=res[k];if(r.etat==="nr")continue;if(r.etat!=="ok"){arret=true;break}dernier=r}
     let phrase=null;
@@ -714,8 +782,8 @@ async function lancerAnalyse(c,n,appel){
       :"Le modèle ne donne aucune réponse assez sûre pour ce coquillage (seuil "+params.seuil+" %).";
     const ign=brut.images_ignorees||[];
     montrerInfos(c.infos,[phrase,
-      ign.length?ign.length+" fichier(s) ignoré(s) (format ou nom sans grossissement) : "+ign.slice(0,6).join(", ")+(ign.length>6?"…":""):null,
-      brut.nb_images<9?"Peu d'images : le modèle a été validé avec toutes les images d'un coquillage (souvent 27), la certitude est donc moins fiable.":null]);
+      ign.length?ign.length+" fichier(s) ignoré(s) (format, nom sans grossissement ou grossissement non lu par ce modèle) : "+ign.slice(0,6).join(", ")+(ign.length>6?"…":""):null,
+      brut.nb_images<MODELES[params.modele].peu?"Peu d'images : le modèle a été validé avec toutes les images d'un coquillage ("+MODELES[params.modele].valide+"), la certitude est donc moins fiable.":null]);
   }catch(err){
     afficherPredictions(null,c.tbody);
     setStatus(c.status,"Erreur : "+err.message,false,true);
@@ -723,8 +791,8 @@ async function lancerAnalyse(c,n,appel){
 }
 $("lancer").onclick=()=>{
   if(!images.length)return;
-  const n=images.filter(f=>MICRO.test(f.name)).length;
-  if(!n){setStatus("status","Aucune image micro utilisable : il faut des TIFF nommés …_200x200.tif, …_200x500.tif ou …_200x1500.tif.",false,true);return}
+  const n=compteMicro();
+  if(!n){setStatus("status","Aucune image micro utilisable par ce modèle : il faut des TIFF nommés "+nomsAttendus()+".",false,true);return}
   lancerAnalyse({bouton:$("lancer"),status:"status",infos:"infos",tbody:"tbody",fin:()=>$("lancer").disabled=!images.length},
     n,params=>predire(images,params));
 };
@@ -774,22 +842,24 @@ $("lancerJury").onclick=()=>{
 };
  
 /* ---------- page Paramètres ---------- */
-const DEF={seuil:50,seuils:{classe:50,ordre:50,famille:50,genre:50,espece:50},sousSeuil:"remonter",topk:3};
+const DEF={modele:"x200",seuil:50,seuils:{classe:50,ordre:50,famille:50,genre:50,espece:50},sousSeuil:"remonter",topk:3};
 $("seuilsRang").innerHTML=RANGS.map(([k,n])=>'<div><span>'+n+'</span><input type="number" min="0" max="100" id="s-'+k+'" aria-label="Seuil '+n+' en %"></div>').join("");
 function ecrireParams(p){
+  $("modele").value=MODELES[p.modele]?p.modele:"x200";majFormats();
   $("seuil").value=p.seuil;$("seuilOut").textContent=p.seuil+" %";
   RANGS.forEach(([k])=>$("s-"+k).value=p.seuils[k]);
   $("sousSeuil").value=p.sousSeuil;$("topk").value=p.topk;$("topkOut").textContent=p.topk;
 }
 function lireParams(){
   const s={};RANGS.forEach(([k])=>{const v=+$("s-"+k).value;s[k]=isFinite(v)?Math.max(0,Math.min(100,v)):50});
-  return{seuil:+$("seuil").value,seuils:s,sousSeuil:$("sousSeuil").value,topk:+$("topk").value};
+  return{modele:modeleCourant(),seuil:+$("seuil").value,seuils:s,sousSeuil:$("sousSeuil").value,topk:+$("topk").value};
 }
 $("seuil").addEventListener("input",e=>{const v=e.target.value;$("seuilOut").textContent=v+" %";RANGS.forEach(([k])=>$("s-"+k).value=v)});
 $("topk").addEventListener("input",e=>$("topkOut").textContent=e.target.value);
+$("modele").addEventListener("change",majFormats);
 $("saveP").onclick=()=>{try{localStorage.setItem("irisParams2",JSON.stringify(lireParams()));$("savedP").textContent="Réglages enregistrés dans ce navigateur."}
   catch(e){$("savedP").textContent="Impossible d'enregistrer dans ce navigateur ; les réglages restent actifs jusqu'à la fermeture de la page."}};
-$("resetP").onclick=()=>{ecrireParams(DEF);$("savedP").textContent="Valeurs par défaut rétablies (seuil 50 %, arrêt au dernier rang sûr, 3 propositions)."};
+$("resetP").onclick=()=>{ecrireParams(DEF);$("savedP").textContent="Valeurs par défaut rétablies (modèle x200 seul, seuil 50 %, arrêt au dernier rang sûr, 3 propositions)."};
 let init=DEF;try{const s=JSON.parse(localStorage.getItem("irisParams2")||"null");if(s)init={...DEF,...s,seuils:{...DEF.seuils,...(s.seuils||{})}}}catch(e){}
 ecrireParams(init);
  

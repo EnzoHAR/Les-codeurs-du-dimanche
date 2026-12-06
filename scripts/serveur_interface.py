@@ -3,9 +3,10 @@
 Uniquement la bibliothèque standard de Python : rien à installer en plus.
 Routes :
   GET  /                    la page app/index.html
-  POST /api/predire         images envoyées par la page Identifier
+  GET  /api/modeles         modèles disponibles et grossissements lus par chacun
+  POST /api/predire         images envoyées par la page Identifier (+ champs topk, modele)
   GET  /api/jury            liste des individus de data/raw/dataset_jury/micro/
-  POST /api/jury/predire    {"individu": "lot06_ind1", "topk": 3}
+  POST /api/jury/predire    {"individu": "lot06_ind1", "topk": 3, "modele": "x200"}
 
 Lancement, depuis la racine du dépôt :
     python scripts/serveur_interface.py                  -> http://localhost:5000
@@ -42,9 +43,9 @@ print(
     "Chargement du modèle… (environ 5 s, plus le téléchargement de DINOv2 la première fois)",
     flush=True,
 )
-from pont_interface import identifier  # noqa: E402  (charge DINOv2 et le .joblib une seule fois)
+from pont_interface import DEFAUT, PAQUETS, grossissements, identifier  # noqa: E402  (charge DINOv2 et les .joblib une seule fois)
 
-print("Modèle chargé.", flush=True)
+print(f"Modèle(s) chargé(s) : {', '.join(PAQUETS)}.", flush=True)
 
 
 def lire_formulaire(entetes, corps: bytes):
@@ -80,10 +81,14 @@ def individus(sous_dossier: str) -> list[dict]:
     return sortie
 
 
-def lancer_identification(chemins, topk):
+def lire_modele(valeur):
+    return valeur if valeur in PAQUETS else DEFAUT
+
+
+def lancer_identification(chemins, topk, modele=DEFAUT):
     """Appelle identifier() et renvoie (code HTTP, réponse JSON)."""
     try:
-        return 200, identifier(chemins, topk=topk)
+        return 200, identifier(chemins, topk=topk, modele=modele)
     except ValueError as e:
         return 400, {"erreur": str(e)}
     except Exception as e:  # TIFF illisible, etc.
@@ -115,6 +120,9 @@ class Gestionnaire(BaseHTTPRequestHandler):
         chemin = self.path.split("?")[0].split("#")[0]
         if chemin in ("/", "/index.html"):
             self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif chemin == "/api/modeles":
+            self.json(200, {"defaut": DEFAUT,
+                            "modeles": {nom: grossissements(nom) for nom in PAQUETS}})
         elif chemin == "/api/jury":
             self.json(
                 200,
@@ -149,7 +157,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
                 chemin = Path(d) / Path(nom.replace("\\", "/")).name
                 chemin.write_bytes(contenu)
                 chemins.append(str(chemin))
-            return self.json(*lancer_identification(chemins, topk))
+            return self.json(*lancer_identification(chemins, topk, lire_modele(champs.get("modele"))))
 
     def predire_jury(self):
         try:
@@ -174,7 +182,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
             if f.is_file() and not f.name.startswith(".")
         )
         return self.json(
-            *lancer_identification(chemins, lire_topk(donnees.get("topk", 3)))
+            *lancer_identification(chemins, lire_topk(donnees.get("topk", 3)),
+                                   lire_modele(donnees.get("modele")))
         )
 
 

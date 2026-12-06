@@ -7,30 +7,46 @@ import joblib
 import pandas as pd
 
 from dinov2_explorer import Dino, tout_embedder
-from modele_taxonomie_dinov2 import GROSSISSEMENTS
+from modele_taxonomie_dinov2 import GROSSISSEMENTS as TOUS_GROSSISSEMENTS
 from modele_taxonomie_schema import NIVEAUX, descendre, enfants
-from predire_taxonomie import MODELE, MOTIF_GROSS, probabilites
+from predire_taxonomie import MOTIF_GROSS, probabilites
 
-PAQUET = joblib.load(MODELE)        # une seule fois, au démarrage du serveur
-DINO = Dino(PAQUET["taille"])       # une seule fois (environ 5 s)
+# Deux modèles au choix (réglage « Modèle » de la page Paramètres) :
+#   x200   : x200 seul, recommandé (validation : au moins aussi bon que les 3 grossissements)
+#   3gross : x200 + x500 + x1500, le premier modèle
+FICHIERS = {"x200": Path("models/taxonomie_dinov2.joblib"),
+            "3gross": Path("models/taxonomie_dinov2_3grossissements.joblib")}
+DEFAUT = "x200"
+# chargés une seule fois, au démarrage du serveur (un fichier absent = modèle non proposé)
+PAQUETS = {nom: joblib.load(f) for nom, f in FICHIERS.items() if f.exists()}
+DINO = Dino(PAQUETS[DEFAUT]["taille"])   # une seule fois (environ 5 s), commun aux deux modèles
 
 
-def identifier(chemins: list[str], topk: int = 3) -> dict:
+def grossissements(modele: str) -> list[str]:
+    """Grossissements lus par un modèle (les anciens fichiers n'ont pas la clé : 3 grossissements)."""
+    return PAQUETS[modele].get("grossissements", TOUS_GROSSISSEMENTS)
+
+
+def identifier(chemins: list[str], topk: int = 3, modele: str = DEFAUT) -> dict:
     """Images micro d'UN coquillage -> chemin complet dans l'arbre, sans seuil."""
     t0 = time.time()
+    if modele not in PAQUETS:
+        raise ValueError(f"Modèle inconnu ou absent : {modele} (disponibles : {', '.join(PAQUETS)}).")
+    paquet, gross = PAQUETS[modele], grossissements(modele)
     lignes, ignorees = [], []
     for c in map(Path, chemins):
         m = MOTIF_GROSS.search(c.name)
-        if m and m.group(1) in GROSSISSEMENTS:
+        if m and m.group(1) in gross:
             lignes.append({"id_individu": "coquillage", "nom_image": c.name,
                            "grossissement": m.group(1), "chemin": c})
         else:
             ignorees.append(c.name)
     if not lignes:
-        raise ValueError("Aucune image micro nommée « …_200x200.tif », « …_200x500.tif » ou « …_200x1500.tif ».")
+        attendus = ", ".join(f"« …_{g}.tif »" for g in gross)
+        raise ValueError(f"Aucune image utilisable par le modèle {modele} : il faut des TIFF micro nommés {attendus}.")
     df = pd.DataFrame(lignes)
     vecteurs = tout_embedder(DINO, list(df.chemin), "couleur")
-    res = probabilites(df, vecteurs, PAQUET["modeles"]).set_index("niveau")
+    res = probabilites(df, vecteurs, paquet["modeles"], gross).set_index("niveau")
     chemin = descendre(res.reset_index(), "actuelle", 0.0).set_index("niveau")
 
     sortie, parent, parent_niv = {}, None, None
@@ -46,6 +62,6 @@ def identifier(chemins: list[str], topk: int = 3) -> dict:
                        "alternatives": [{"label": k, "p": round(float(v), 4)}
                                         for k, v in possibles.iloc[1:topk].items()]}
         parent, parent_niv = label, niv
-    return {**sortie, "nb_images": len(df),
+    return {**sortie, "modele": modele, "nb_images": len(df),
             "grossissements": df.grossissement.value_counts().to_dict(),
             "images_ignorees": ignorees, "temps_s": round(time.time() - t0, 1)}
