@@ -2,6 +2,26 @@
 
 *Les codeurs du dimanche (Enzo, Romane, Mariam), Data Challenge IA Pau 2026, sujet 3 : la nacre*
 
+## Lancer le projet
+
+Il faut seulement **Docker** (Docker Desktop sous Windows et macOS, Docker Engine sous Linux). Tout tourne sur le processeur, sans carte graphique et sans internet une fois l'image construite.
+
+```bash
+git clone https://github.com/EnzoHAR/Les-codeurs-du-dimanche.git
+cd Les-codeurs-du-dimanche
+docker build --target final -t iris .
+docker run --rm -p 5000:5000 iris
+```
+
+Puis ouvrir **http://localhost:5000** dans un navigateur : c'est l'interface Iris.
+
+- Avec le jeu de test du jury (facultatif) : `docker run --rm -p 5000:5000 -v /chemin/vers/dataset_jury:/workspace/data/raw/dataset_jury:ro iris`
+- Avec l'environnement de développement (dépôt monté dans le conteneur) : `docker compose run --rm -p 5000:5000 dev python scripts/serveur_interface.py --host 0.0.0.0`
+
+Plus de détails dans [Lancer Iris avec Docker](#5-lancer-iris-avec-docker).
+
+---
+
 Ce dépôt contient notre réponse au sujet « nacre » : **identifier l'origine taxonomique d'un coquillage (classe, ordre, famille, genre, espèce) à partir d'images non invasives de sa nacre**, prises au microscope (micro) et en réflectance (macro).
 
 Il contient trois choses :
@@ -9,8 +29,6 @@ Il contient trois choses :
 - **nos analyses**, organisées comme des réponses aux six questions du sujet (dossier `reports/`) ;
 - **un modèle** volontairement simple et sobre, qui sait aussi dire « je ne sais pas » ;
 - **Iris**, une interface web locale qui permet à un agent de musée de déposer les images d'un coquillage et de lire la réponse du modèle.
-
-> **Tester en 2 minutes** : voir [Lancer Iris](#5-lancer-iris-avec-docker). Une seule commande Docker, puis http://localhost:5000 dans un navigateur. Tout tourne sur le processeur, sans carte graphique et sans internet.
 
 ---
 
@@ -355,6 +373,7 @@ Mesuré avec `scripts/mesure_energie.py` sur un ordinateur portable, sans carte 
 - **L'espèce** n'est vraiment distinguée que pour *Pinctada maxima* et *P. margaritifera* ; chacune vient d'un seul lot du musée, le modèle reconnaît peut-être le lot autant que l'espèce.
 - **Les images doivent être comparables** à celles du challenge : même microscope, mêmes grossissements, images nettes.
 - **Pas de modèle macro** : 5 coquillages seulement ont des images macro.
+- **Images hors sujet** : le modèle répond toujours parmi les catégories qu'il connaît. Une image qui n'est pas de la nacre (par exemple une photo de voiture nommée `…_200x200.tif`) peut recevoir une prédiction avec une forte certitude. Un garde-fou compare chaque image aux images d'entraînement (`scripts/reference_hors_domaine.py`, `models/reference_hors_domaine.npz`) et écarte celles qui en sont trop éloignées, mais son seuil n'a été calibré que sur de la nacre : il ne garantit pas de rejeter toute image hors sujet. La certitude affichée ne vaut que pour des images micro de nacre prises comme celles du challenge.
 
 ---
 
