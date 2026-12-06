@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from dinov2_explorer import Dino, tout_embedder
@@ -20,6 +21,29 @@ DEFAUT = "x200"
 # chargés une seule fois, au démarrage du serveur (un fichier absent = modèle non proposé)
 PAQUETS = {nom: joblib.load(f) for nom, f in FICHIERS.items() if f.exists()}
 DINO = Dino(PAQUETS[DEFAUT]["taille"])   # une seule fois (environ 5 s), commun aux deux modèles
+
+# Garde-fou « hors domaine » (scripts/reference_hors_domaine.py) : une image dont la plus proche image
+# d'entraînement (même grossissement) est trop peu semblable n'est pas de la nacre -> ignorée.
+REFERENCE = Path("models/reference_hors_domaine.npz")
+REF = dict(np.load(REFERENCE)) if REFERENCE.exists() else None
+if REF is None:
+    print(f"ATTENTION : {REFERENCE} absent, pas de garde-fou hors domaine "
+          "(lancer python scripts/reference_hors_domaine.py)", flush=True)
+HORS_DOMAINE = "Image hors domaine : ce n'est probablement pas une observation de nacre"
+
+
+def hors_domaine(vecteurs, grossissements_images) -> np.ndarray:
+    """True pour chaque image trop éloignée de toutes les images d'entraînement de son grossissement."""
+    sortie = np.zeros(len(vecteurs), dtype=bool)
+    if REF is None:
+        return sortie
+    for k, (v, g) in enumerate(zip(vecteurs, grossissements_images)):
+        if f"vecteurs_{g}" not in REF:
+            continue
+        x = np.asarray(v, dtype=np.float32) - REF[f"moyenne_{g}"]
+        x /= np.linalg.norm(x) + 1e-12
+        sortie[k] = float((REF[f"vecteurs_{g}"].astype(np.float32) @ x).max()) < float(REF[f"seuil_{g}"])
+    return sortie
 
 
 def grossissements(modele: str) -> list[str]:
@@ -46,6 +70,12 @@ def identifier(chemins: list[str], topk: int = 3, modele: str = DEFAUT) -> dict:
         raise ValueError(f"Aucune image utilisable par le modèle {modele} : il faut des TIFF micro nommés {attendus}.")
     df = pd.DataFrame(lignes)
     vecteurs = tout_embedder(DINO, list(df.chemin), "couleur")
+    hors = hors_domaine(vecteurs, list(df.grossissement))
+    if hors.any():
+        ignorees += [f"{n} (hors domaine)" for n in df.nom_image[hors]]
+        if hors.all():
+            raise ValueError(HORS_DOMAINE + " : aucune réponse donnée.")
+        df, vecteurs = df[~hors].reset_index(drop=True), vecteurs[~hors]
     res = probabilites(df, vecteurs, paquet["modeles"], gross).set_index("niveau")
     chemin = descendre(res.reset_index(), "actuelle", 0.0).set_index("niveau")
 

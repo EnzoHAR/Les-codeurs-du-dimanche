@@ -211,7 +211,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">En attente d'un dossier d'images.</span></div>
    <div class="infos" id="infos" hidden></div>
    <table class="stack"><thead><tr><th scope="col">Rang</th><th scope="col">Prédiction</th><th scope="col">Certitude</th></tr></thead><tbody id="tbody"></tbody></table>
-   <p class="note">La certitude n'est pas une garantie : le modèle a été entraîné sur 27 coquillages seulement. Les réglages du seuil sont dans la page Paramètres.</p>
+   <p class="note">La certitude n'est pas une garantie : le modèle a été entraîné sur 28 coquillages seulement. Les réglages du seuil sont dans la page Paramètres.</p>
   </section>
  </div>
 </section>
@@ -264,7 +264,6 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 @media(max-width:520px){.cats div{grid-template-columns:minmax(0,1fr)}}
 .lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;list-style:none;padding:0;margin:0}
 .lims li{padding:16px 18px;border-radius:16px;background:color-mix(in oklab,var(--gold) 16%,var(--bg2));border:1px solid var(--line);font-size:15px}
-.conso li{background:color-mix(in oklab,var(--aqua) 16%,var(--bg2))}
 .lims b{display:block;font:600 19px "Cormorant Garamond",serif;margin-bottom:4px}
 </style>
 <section class="page" id="p-fonctionnement">
@@ -274,7 +273,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
  </header>
  <div class="fo">
   <section>
-   <p class="lead">La nacre est la couche irisée qui tapisse l'intérieur de nombreux coquillages. Vue au microscope, sa texture change d'une espèce à l'autre, comme une signature. Iris lit cette signature sur les images micro et la compare à celle des coquillages qu'il a appris.</p>
+   <p class="lead">La nacre est la couche irisée qui tapisse l'intérieur de nombreux coquillages. Vue au microscope, sa texture change d'une espèce à l'autre, comme une signature. Iris lit cette signature sur les images micro et la compare à celle des coquillages qu'elle a appris.</p>
    <ol class="pipe">
     <li>
      <svg class="ill" viewBox="0 0 200 96" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -316,7 +315,7 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
  
   <section>
    <h2>Quand Iris préfère se taire</h2>
-   <p class="lead">À chaque rang, Iris regarde sa certitude. Si cette certitude passe sous le seuil (50 % par défaut), Iris s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où Iris s'arrête.</p>
+   <p class="lead">À chaque rang, Iris regarde sa certitude. Si cette certitude passe sous le seuil (50 % par défaut), Iris s'arrête et répond « je ne sais pas » pour ce rang et tous ceux du dessous. Il vaut mieux une réponse incomplète qu'une réponse fausse. Déplacez le seuil pour voir où elle s'arrête.</p>
    <div class="ex">
     <ol class="path" id="exPath"></ol>
     <div class="exctl">
@@ -343,24 +342,11 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
   <section>
    <h2>Ses limites</h2>
    <ul class="lims">
-    <li><b>Peu d'exemples</b>Iris a appris sur 28 coquillages seulement, et quatre familles n'en ont qu'un. Face à une famille jamais vue, le bon comportement est de s'abstenir plutôt que de se tromper.</li>
+    <li><b>Peu d'exemples</b>Iris a appris sur 28 coquillages seulement, et quatre familles n'en ont qu'un. Face à une famille qu'elle n'a jamais vue, elle doit s'abstenir plutôt que de se tromper.</li>
     <li><b>La certitude n'est pas une garantie</b>En validation, une seule réponse donnée était fausse : un <i>Calliostoma</i> photographié lors d'une séance à part, classé Haliotidae avec 95 % de certitude.</li>
-    <li><b>L'espèce, surtout pour les Pinctada</b>Iris distingue vraiment les espèces seulement pour <i>Pinctada maxima</i> et <i>P. margaritifera</i>. Chacune vient d'un seul lot de musée : il reconnaît peut-être le lot autant que l'espèce.</li>
+    <li><b>L'espèce, surtout pour les Pinctada</b>Iris distingue vraiment les espèces seulement pour <i>Pinctada maxima</i> et <i>P. margaritifera</i>. Chacune vient d'un seul lot de musée : le modèle reconnaît peut-être le lot autant que l'espèce.</li>
     <li><b>Des images comparables</b>Les images doivent venir du même microscope, aux mêmes grossissements, et être nettes. Avec une autre séance de prise de vue, 16 coquillages sur 18 restent bien classés.</li>
    </ul>
-  </section>
-
-  <section>
-   <h2>Ce que consomme une identification</h2>
-   <p>Iris tourne sur le processeur d'un ordinateur portable ordinaire, sans carte graphique, sans serveur et sans internet. Nous avons mesuré une identification complète.</p>
-   <ul class="lims conso">
-    <li><b>≈ 0,16 Wh par coquillage</b>Avec le modèle x200 (9 images, environ 10 secondes). Le modèle à 3 grossissements, qui lit 27 images, consomme environ 0,4 Wh, pour une réponse qui n'est pas meilleure.</li>
-    <li><b>Une ampoule LED allumée une minute</b>Une ampoule LED de 10 W allumée pendant une minute consomme la même énergie qu'une identification.</li>
-    <li><b>≈ 1 % d'une recharge de téléphone</b>Une recharge complète de smartphone demande environ 10 à 17 Wh : avec la même énergie, Iris identifie 60 à 100 coquillages.</li>
-    <li><b>Un café pour environ 100 coquillages</b>Une machine à expresso tire environ 1 450 W pendant quelques dizaines de secondes, soit au moins 12 à 15 Wh par tasse, sans compter sa mise en chauffe.</li>
-    <li><b>Un lave-vaisselle pour plus de 7 000 coquillages</b>Un cycle éco consomme en moyenne 1,16 kWh (ADEME). Au rythme d'un musée qui identifie 500 coquillages par an, c'est plus de 14 ans d'utilisation d'Iris.</li>
-   </ul>
-   <p class="note">Mesures faites sur notre portable avec CodeCarbon (processeur et mémoire). Le vrai coût est ailleurs : la fabrication de l'ordinateur et la prise de vue. C'est pourquoi Iris tourne sur un ordinateur existant et n'a besoin que des images x200.</p>
   </section>
  </div>
 </section>
@@ -377,9 +363,6 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
 .duo .card h3{font-size:26px;margin-bottom:6px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in oklab,var(--aqua) 30%,var(--bg2));margin-bottom:10px}
 .prose h2.sec{font-size:30px;margin:8px 0 14px}
-.guide-l{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
-.guide-l li{margin:6px 0}
-.duo .card p{margin:0 0 6px;font-size:15px}
 </style>
 <section class="page" id="p-guide">
  <header class="head">
@@ -396,42 +379,13 @@ tr.faible .bar i{background:var(--soft);opacity:.5}tr.faible .pct{color:var(--so
   </ol>
   <h2 class="sec">Quelles images fournir</h2>
   <div class="duo">
-   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><p>Les photos macro montrent l'aspect de la nacre, en particulier son irisation. Iris ne s'en sert pas pour identifier le coquillage : la microscopie suffit et reste indispensable. Elles restent utiles pour documenter la pièce.</p>
-    <ul class="guide-l">
-     <li><b>5 angles d'éclairage suffisent</b>, entre 20° et 60° (20, 30, 40, 50, 60°). C'est là que la nacre s'irise et que les coquillages se distinguent le plus ; aux angles extrêmes, ils se ressemblent tous.</li>
-     <li><b>3 expositions par angle</b> : la plus courte, une moyenne et la plus longue, fusionnées ensuite en une seule image. Une seule photo ne suffit pas, cinq n'apportent rien de plus.</li>
-     <li>Soit <b>15 photos par coquillage au lieu de 83</b> en moyenne, et une séance d'environ 4 minutes au lieu de 19.</li>
-     <li>Cadrer toute la coquille, face nacrée visible, sur un <b>fond noir uniforme</b>.</li>
-    </ul></div>
-   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><p>Ce sont les images que lit Iris. Au microscope, la texture de la nacre change d'une espèce à l'autre.</p>
-    <ul class="guide-l">
-     <li><b>Le grossissement x200 suffit.</b> En validation, il fait au moins aussi bien que les trois grossissements réunis, avec trois fois moins de photos. Le x500 n'apporte presque rien et le x1500 dégrade même le résultat.</li>
-     <li><b>Environ 9 zones par coquillage, 5 au minimum.</b> Au-delà de 5 photos x200, la réponse ne s'améliore presque plus ; avec 1 ou 2, la certitude est peu fiable.</li>
-     <li>Choisir des <b>zones nettes et variées</b> de la nacre, réparties sur la pièce, plutôt que plusieurs vues du même endroit.</li>
-     <li>Garder le <b>fichier TIFF d'origine</b> (2 048 x 1 536 pixels), nommé avec son grossissement : <code>…_200x200.tif</code>.</li>
-     <li>Le modèle « 3 grossissements » attend aussi des <code>…_200x500.tif</code> et <code>…_200x1500.tif</code>, mais il n'est pas plus précis.</li>
-    </ul></div>
+   <div class="card"><span class="tag">Macro</span><h3>Vue d'ensemble de la coquille</h3><span class="ph-text">[Insérer ici les explications sur les photos macro : cadrage, éclairage, fond, angles de vue…]</span></div>
+   <div class="card"><span class="tag">Micro</span><h3>Structure de la nacre</h3><span class="ph-text">[Insérer ici les explications sur les images micro : grossissements (200×200, 200×500, 200×1500), zones à cibler…]</span></div>
   </div>
   <h2 class="sec">Comment prendre les photos</h2>
-  <p>Iris a appris sur des images prises dans des conditions précises. Plus une nouvelle photo leur ressemble, plus la réponse est fiable. Nous avons constaté que le jour de prise de vue change déjà un peu la lumière, la teinte et la netteté des images, et que la seule erreur grave du modèle vient d'une séance à part, aux images moins nettes.</p>
-  <ul class="guide-l">
-   <li><b>Au microscope</b> : le même microscope, le même objectif et le même éclairage que pour les images d'entraînement, au grossissement x200. Faire la mise au point avec soin sur chaque zone.</li>
-   <li><b>Garder les mêmes réglages d'une séance à l'autre</b> : intensité de l'éclairage, balance des blancs, exposition. Les noter, pour pouvoir les reproduire.</li>
-   <li><b>Laisser les inscriptions du microscope</b> (date, objectif, barre d'échelle) : Iris ne regarde que le centre de l'image, il n'y a rien à recadrer.</li>
-   <li><b>En macro</b> : appareil en mode manuel, ISO 100, même éclairage pour tous les coquillages (panneau LED lumière du jour), même ouverture pour tous, et seule la vitesse change pour les 3 expositions.</li>
-   <li><b>Un dossier par coquillage</b>, qui ne contient que ses images.</li>
-   <li><b>Vérifier que chaque fichier s'ouvre</b> avant de ranger la séance : quelques fichiers du jeu de données étaient corrompus.</li>
-  </ul>
+  <p><span class="ph-text">[Insérer ici les explications sur comment prendre les photos et quel type de photo marche le mieux…]</span></p>
   <h2 class="sec" style="margin-top:28px">À éviter</h2>
-  <ul class="guide-l">
-   <li><b>Mélanger deux coquillages</b> dans un même dossier : leurs images sont moyennées ensemble, la réponse est fausse.</li>
-   <li><b>Des images floues</b> ou mal mises au point : elles font perdre confiance au modèle, voire le trompent.</li>
-   <li><b>Recadrer, redimensionner, retoucher</b> (contraste, couleurs) ou <b>convertir en JPG ou PNG</b> : l'échelle et la texture changent, et Iris ignore ces formats.</li>
-   <li><b>Renommer les fichiers</b> sans le grossissement (<code>_200x200</code>) : Iris ne sait plus quelles images lire.</li>
-   <li><b>Changer de microscope ou de grossissement</b> sans prévenir : le modèle n'a jamais vu ces images.</li>
-   <li><b>Des zones brûlées ou trop sombres</b> : en macro, les expositions extrêmes ne servent qu'à la fusion, jamais seules.</li>
-   <li><b>Se fier aveuglément à la certitude</b> : c'est une indication, pas une garantie. Une réponse partielle (« je ne sais pas » à partir d'un rang) est un résultat normal.</li>
-  </ul>
+  <p><span class="ph-text">[Insérer ici les erreurs fréquentes : flou, reflets, surexposition, plusieurs individus dans un même dossier…]</span></p>
  </div>
 </section>
  
@@ -524,7 +478,7 @@ details.adv summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32p
    <div class="field">
     <label for="seuil">Seuil de certitude <output id="seuilOut">50 %</output></label>
     <div class="rangewrap"><input type="range" id="seuil" min="0" max="100" step="1" value="50"><span class="mark" style="left:50%">validé</span></div>
-    <p class="hint" style="margin-top:20px">50 % est le seuil validé. Entre 40 et 70 %, Iris s'abstient bien face aux coquillages qu'il ne connaît pas. Plus haut, il se tait aussi sur des coquillages qu'il aurait bien classés.</p>
+    <p class="hint" style="margin-top:20px">50 % est le seuil validé. Entre 40 et 70 %, Iris s'abstient bien face aux coquillages qu'elle ne connaît pas. Plus haut, elle se tait aussi sur des coquillages qu'elle aurait bien classés.</p>
     <details class="adv">
      <summary>Un seuil différent par rang</summary>
      <p class="hint">Non testé : il est conseillé de garder la même valeur partout. Le curseur ci-dessus remet tous les rangs à sa valeur.</p>
@@ -884,4 +838,4 @@ if(location.hash==="#jury")chargerJury();
 </script>
 </body>
 </html>
- 
+ 
